@@ -822,3 +822,7 @@ restart the VM. The VM's data disk mounted after journal recovery and is flagged
 compaction at about 3 GB a minute on the host, so the stack was stopped until the space was back, then started under a free-disk watch.
 Point counts of all 12 dev runs against `summary.json`: 11 match exactly on every stream; `dev-s2-drift` is 18 % short, the known hole of 2026-10-19.
 `locked-101` was not read. First live cold export: `base-smoke-1`, 516 641 points, counts and checksums verified, 3.1 MB. No raw data was dropped.
+
+## Decision 2026-10-31: `locked-101` void, restart as `locked-101r`
+Owner's call. The partial run is void by infrastructure, with no outcome read (amendment in `docs/success-criteria.md`). Not queued yet: first free the host to 100 GB, then the VM filesystem check. `cold-export.sh` refuses unfinished runs, so storing the void partial on cold storage needs a small addition, and its points stay in InfluxDB until then.
+

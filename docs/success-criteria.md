@@ -213,3 +213,5 @@ After every outage cycle, points stored in the InfluxDB raw bucket = points the 
   target machine of section 0) and **day host** for the machine of the daily pass and the offline checks. Same machines as before;
   only the words changed, and numbers from any host other than the night host still do not count towards C2/C7. Script, folder and
   run names were renamed to match (git history keeps the old ones). No threshold, verdict rule or hypothesis changes.
+
+- **2026-10-31, owner: the partial `locked-101` is void, and seed 101 restarts clean as `locked-101r`.** The run stopped at block 1774 of 10080 because the host disk filled and the VM's disk broke, not for any result. No outcome of it was read, and none may be: it is not scored, not compared and not used for any decision. Its seed is not spent, because this is not a re-run for a better number, and the simulator's stream for seed 101 is unchanged. Its points stay stored, marked void, until the owner decides. `locked-101b` stays the C7 replicate. Preconditions before `locked-101r`: VM answering, its disk checked, at least 100 GB free on the host.
