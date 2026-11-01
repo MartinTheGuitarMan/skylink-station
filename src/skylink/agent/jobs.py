@@ -33,12 +33,12 @@ PROPOSAL_SCHEMA = {
     "properties": {"action": {"type": "string", "enum": ["keep", "switch"]},
                    "model": {"type": "string", "enum": ALLOWED_MODELS},
                    "reason": {"type": "string", "maxLength": 200}},
-    "required": ["action", "model", "reason"], "additionalProperties": False}
+    "required": ["action", "model"], "additionalProperties": False}   # reason is free text: minions extract refuses a required value not in the source
 CAUSES = ["sensor_fault", "backfill_artefact", "regime_change", "noise", "model_limit"]
 EXPLAIN_SCHEMA = {
     "type": "object",
     "properties": {"cause": {"type": "string", "enum": CAUSES}, "evidence": {"type": "string", "maxLength": 200}},
-    "required": ["cause", "evidence"], "additionalProperties": False}
+    "required": ["cause"], "additionalProperties": False}
 
 
 @dataclass

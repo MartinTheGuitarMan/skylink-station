@@ -23,8 +23,9 @@ def test_server_errors_are_counted_not_raised():
 def test_proposal_is_schema_checked_in_code():
     good = {"action": "switch", "model": "hat", "reason": "lower error"}
     assert agent(lambda t, a: good).propose("x").valid
+    assert agent(lambda t, a: {"action": "keep", "model": "hat"}).propose("x").valid   # reason is free text, optional
     for bad in ({"action": "switch", "model": "arf", "reason": "x"},     # not in the action space
-                {"action": "keep", "model": "hat"},                        # missing field
+                {"action": "keep", "reason": "x"},                         # missing field
                 {"action": "keep", "model": "hat", "reason": "x" * 300},   # too long
                 {"action": "keep", "model": "hat", "reason": "r", "extra": 1}):
         assert not agent(lambda t, a, b=bad: b).propose("x").valid
