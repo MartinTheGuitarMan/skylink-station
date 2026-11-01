@@ -102,3 +102,13 @@ def test_escalation_inbox_runs_with_the_agent_extra(tmp_path):
     (tmp_path / "config/escalation-queue.txt").write_text("e1|1|1|40\n")
     night(tmp_path, bindir)
     assert "run --extra agent python scripts/escalate.py night" in (tmp_path / "runs/uv-calls.txt").read_text()
+
+
+def test_vm_stops_before_an_offline_proposal_bench(tmp_path):
+    bindir = sandbox(tmp_path, "# nothing\n", "")
+    (bindir / "ollama").write_text("#!/bin/bash\nexit 0")
+    (bindir / "ollama").chmod(0o755)
+    (tmp_path / "config/proposal-queue.txt").write_text("p|1|3|temp|a=ollama:x\n")
+    (tmp_path / "runs/agent").mkdir()
+    out = night(tmp_path, bindir)
+    assert out.count("vm disk at end") == 1 and out.index("vm disk at end") < out.index("proposals p:")

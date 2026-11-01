@@ -153,6 +153,8 @@ if [ -f config/proposal-queue.txt ] && command -v ollama >/dev/null; then
     case "$id" in ""|\#*) continue;; esac
     [ -f "runs/agent/proposals-$id/result.json" ] && continue
     why=$(stop_reason); [ -n "$why" ] && { echo "$why (proposals)"; note "stop: $why"; break; }
+    # the bench is offline and takes hours: no reason to keep InfluxDB compacting on the VM disk beside it (a full host disk broke that disk on 2026-10-30)
+    [ "$vm_touched" = 1 ] && { vm_finish; vm_touched=0; }
     echo "$(date "+%F %T") proposal bench $id (seed $seed, $days d, $streams, $models)"; ran=1; ran_main=1
     nice uv run --extra agent python scripts/agent_proposals.py --seed "$seed" --days "$days" --streams "$streams" \
         --models "$models" --out "runs/agent/proposals-$id" --until "$END" > "runs/agent/proposals-$id.txt" 2>&1
