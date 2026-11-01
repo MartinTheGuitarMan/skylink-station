@@ -840,5 +840,5 @@ Owner's call. The partial run is void by infrastructure, with no outcome read (a
 **Decision.** Recipe unchanged in substance: the model may word, never decide. Next chunk: R2 on 40 windows, then R4 with the summary asked for in a second call.
 **Minions.** Used `route_task`; the night's logs were short enough to read directly and older journal parts were not needed, so no `summarize_file`.
 
-Night 2026-10-31/11-01: no finding. Incidents: disk low for a simulation, escalation failed, collect failed.
+Night 2026-10-31/11-01: no finding (the night itself; the day's job R chunk did add to the recipe). Incidents: disk low for a simulation, escalation failed, collect failed.
 Open ideas: 6 (BACKLOG.md, Open).
