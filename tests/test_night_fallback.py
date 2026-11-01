@@ -76,3 +76,29 @@ def test_default_queue_file_holds_dev_seeds_only():
     for line in (ROOT / "config/default-queue.txt").read_text().splitlines():
         if line.strip() and not line.startswith("#"):
             assert int(line.split()[2]) not in range(101, 106)
+
+
+UV_LOG = '#!/bin/bash\necho "$*" >> runs/uv-calls.txt\nexit 0'
+
+
+def test_verdict_collect_waits_until_a_labelled_run_has_finished(tmp_path):
+    bindir = sandbox(tmp_path, "# nothing\n", "")
+    (bindir / "uv").write_text(UV_LOG)
+    (tmp_path / "config/verdict-queue.txt").write_text("locked|locked-x|dev-c\n")
+    (tmp_path / "runs/dev-c").mkdir()
+    (tmp_path / "runs/dev-c/summary.json").write_text('{"finished": true}')
+    night(tmp_path, bindir)
+    calls = tmp_path / "runs/uv-calls.txt"
+    assert not calls.exists() or "verdict.py" not in calls.read_text()
+    (tmp_path / "runs/locked-x").mkdir()
+    (tmp_path / "runs/locked-x/summary.json").write_text('{"finished": true}')
+    night(tmp_path, bindir)
+    assert "--runs locked-x --c2-run dev-c" in calls.read_text()
+
+
+def test_escalation_inbox_runs_with_the_agent_extra(tmp_path):
+    bindir = sandbox(tmp_path, "# nothing\n", "")
+    (bindir / "uv").write_text(UV_LOG)
+    (tmp_path / "config/escalation-queue.txt").write_text("e1|1|1|40\n")
+    night(tmp_path, bindir)
+    assert "run --extra agent python scripts/escalate.py night" in (tmp_path / "runs/uv-calls.txt").read_text()

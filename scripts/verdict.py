@@ -69,6 +69,7 @@ def collect_resource(ix: Influx, run: str) -> list[dict]:
 
 def collect(a):
     runs = a.runs.split(",")
+    assert not V.VOID_RUNS & set(runs), f"void runs are never scored: {sorted(V.VOID_RUNS & set(runs))}"
     if a.label.startswith("locked"):
         assert all(r.startswith("locked") for r in runs), "a locked label takes locked runs only"
     else:

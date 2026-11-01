@@ -1,3 +1,8 @@
+import subprocess
+import sys
+from pathlib import Path
+
+
 from skylink import verdict as V
 
 STREAMS = ["temp", "pressure", "wind", "vibration", "solar"]
@@ -80,3 +85,9 @@ def test_a_model_missing_from_a_run_is_not_eligible():
     a["hours"].append(["temp", "river", "only_in_a", 60, "normal", "1", 0, 100, 10.0, 100.0])
     rows = V.c1([a, b])["rows"]
     assert {r["model"] for r in rows} == {"lin_lag"}
+
+
+def test_a_void_run_is_refused_before_anything_is_read():
+    r = subprocess.run([sys.executable, "scripts/verdict.py", "collect", "--label", "locked", "--runs", "locked-101"],
+                       cwd=Path(__file__).resolve().parents[1], capture_output=True, text=True)
+    assert r.returncode != 0 and "void runs are never scored" in r.stderr

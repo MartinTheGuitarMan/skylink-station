@@ -37,6 +37,8 @@ import numpy as np
 
 from .analysis import c4_verdict
 
+VOID_RUNS = {"locked-101"}   # voided by the owner, never scored or compared (docs/success-criteria.md, Amendments 2026-10-31)
+
 BASELINES = {"persistence", "seasonal_naive", "seasonal_anchor"}
 EDGE = "river"
 

@@ -86,7 +86,7 @@ scripts/vm.sh stack 2>> "$SUMMARY" || { note "failed: docker stack not available
 # ---- escalation inbox (C5e inbox run, docs/escalation.md): seconds of work, before anything long --------
 # Applies answers sent back by the daily pass, scores applied nights, asks the next night in config/escalation-queue.txt.
 if [ -f config/escalation-queue.txt ]; then
-  if out=$(nice uv run python scripts/escalate.py night 2>&1); then ran=1; note "escalation: $(echo "$out" | tr '\n' ';' | cut -c1-200)"
+  if out=$(nice uv run --extra agent python scripts/escalate.py night 2>&1); then ran=1; note "escalation: $(echo "$out" | tr '\n' ';' | cut -c1-200)"
   else note "escalation: failed ($(echo "$out" | tail -1 | cut -c1-120))"; fi
 fi
 
@@ -118,8 +118,12 @@ if [ -f config/verdict-queue.txt ]; then
     todo=${todo#,}; c2arg=""
     [ -n "$c2run" ] && [ ! -f "runs/verdict/$label/resource.json" ] && grep -qs '"finished": true' "runs/$c2run/summary.json" && c2arg="--c2-run $c2run"
     [ -z "$todo" ] && [ -z "$c2arg" ] && continue
+    if [ -z "$todo" ]; then   # --runs is required; re-collecting one finished run is cheap. None finished: wait, a collect would crash on it
+      for r in ${vruns//,/ }; do grep -qs '"finished": true' "runs/$r/summary.json" && { todo=$r; break; }; done
+      [ -z "$todo" ] && continue
+    fi
     why=$(stop_reason); [ -n "$why" ] && { note "stop: $why"; break; }
-    ran=1; ran_main=1; [ -z "$todo" ] && todo=$(echo "$vruns" | cut -d, -f1)   # --runs is required; re-collecting one run is cheap
+    ran=1; ran_main=1
     if nice uv run python scripts/verdict.py collect --label "$label" --runs "$todo" $c2arg > "runs/verdict-$label.log" 2>&1
     then note "verdict collect $label: ok ($todo${c2arg:+, c2 $c2run})"
     else note "verdict collect $label: failed (see runs/verdict-$label.log)"; fi
