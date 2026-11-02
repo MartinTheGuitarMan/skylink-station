@@ -49,7 +49,7 @@ morning), after the night on the night host. Do one pass, report, stop. The rule
 1b. ~~**Escalation inbox, pooled read**~~ Done 2026-10-31 on 5 nights (`reports/escalation-inbox-2026-10-31.md`): residue escalation pays on dev.
    The inbox keeps running: answer it in step 2b every pass.
 1c. **Job R model arms** (C5d): on the day host, on power, at most 30 min a pass, `nice`d, one model loaded at a time (16k context):
-   Qwen3-14B and gemma-4-e4b, R2-R4 (pilot on 8 windows done, iterations 16 and 19), then the full 40 windows in chunks (gemma-4-e4b done 2026-10-31; Qwen3-14B R3 and 32 windows of R4 done 2026-11-01, next its R2, then R4 with the summary in a second call, because it leaves out the optional field)
+   Qwen3-14B and gemma-4-e4b, R2-R4 (pilot on 8 windows done, iterations 16 and 19), then the full 40 windows in chunks (gemma-4-e4b done 2026-10-31; Qwen3-14B R3 and 32 windows of R4 done 2026-11-01, next its R2, then R4 with the summary in a second call, built 2026-11-02; skip a pass when another model sits loaded, do not unload it)
    (`review_eval.py run --until`). Battery: skip, say so.
 1d. ~~**Ontology experiments**~~ Experiments 2-5 written off 2026-10-25 (owner; O1 answered the question). Instead: backlog open
    items 4 (knowledge or model) and 6 (ARF cost), on the day host like 1c.
@@ -66,7 +66,7 @@ morning), after the night on the night host. Do one pass, report, stop. The rule
    Both ready 2026-10-30 (`reports/verdict-dev-r.md`): C2 holds on dev-c2-1x; C7 and C8 work on a dev replicate pair.
 5. **Locked runs** (started 2026-10-30; **paused 2026-10-31**: `locked-101` was stopped at block 1774 of 10080 by a full host disk and the Docker VM's disk broke, journal 2026-10-31; before any locked run: VM answering, at least 100 GB free on the host, and the VM disk checked; `locked-101` is void by the owner, 2026-10-31, restart as `locked-101r`; next 102, 103, 104, 105, then `locked-101b` as the C7 replicate). Seeds 101-105, 7 days, all five streams, `config/scenario-default.toml` (one 7-day run a night: five seeds plus the C7 replicate is about six nights; queue each
    run's collect under label `locked` in `config/verdict-queue.txt`), then C5a/C5b on
-   locked cases (first check job P on a dev seed: schema fixed 2026-11-01, `p1-ci` queued, read its call log for invalid rows). Default unless the owner says otherwise: job R (C5d) and escalation (C5e) are scored on the locked runs too,
+   locked cases (job P checked on dev 2026-11-02: `p1-ci`, 2 timeouts in 250 calls, no schema refusals). Default unless the owner says otherwise: job R (C5d) and escalation (C5e) are scored on the locked runs too,
    as reported claims outside the verdict rule. Log every locked run in the journal. Write `reports/verdict.md` with the final form of the recipe.
 6. **Stop rule (stable state).** After the verdict, count passes: the experiment is stable when three consecutive passes give `no finding` **and** no idea is left open (owner, 2026-10-24: "no new findings and ideas"). Every pass ends its journal entry with `Open ideas: N` from `BACKLOG.md`; an idea leaves the list only when tested or written off with a reason. A new idea resets the count. Then write the final
    report and start the report with `STOPP NÅTT`, asking the owner to turn off the scheduled task and the night host's nightly daemon.
