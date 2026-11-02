@@ -65,6 +65,16 @@ def test_schema_and_model_reports():
     assert not review.from_model(w, "m/r3", None, 1.0, "MINION_DOWN").valid
 
 
+def test_with_summary_is_checked_and_keeps_labels():
+    w = _window()
+    base = {a.aid: review.rules_r1(a) for a in w.alerts}
+    bare = review.from_model(w, "m/r4", {"overrides": [], "fault_streams": ["wind"]}, 1.0, base=base)
+    assert not bare.summary_ok
+    good = review.with_summary(bare, w, "Fault on wind, A1.", 0.5)
+    assert good.summary_ok and good.labels == bare.labels and good.latency_s == 1.5
+    assert not review.with_summary(bare, w, "Fault on wind, A9.", 0.5).summary_ok
+
+
 def test_score_and_paired_diff():
     w = _window()
     good = review.from_labels(w, "r1", {"A1": "sensor_fault", "A2": "real_event", "A3": "backfill_artefact"})

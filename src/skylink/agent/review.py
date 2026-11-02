@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import json
 import re
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass, field, replace
 
 import numpy as np
 
@@ -260,6 +260,12 @@ def from_labels(w: Window, method: str, labels: dict, latency_s: float = 0.0, va
     s = template_summary(w, labels)
     ok, why2 = summary_check(w, s, labels, faults)
     return Report(w.id, method, labels, faults, s, valid, ok, why or why2, latency_s)
+
+
+def with_summary(rep: Report, w: Window, summary: str, latency_s: float) -> Report:
+    """A report with its summary from a call of its own; the check is the same, the time adds up."""
+    ok, why = summary_check(w, summary, rep.labels, rep.fault_streams)
+    return replace(rep, summary=summary, summary_ok=ok, why=why, latency_s=rep.latency_s + latency_s)
 
 
 def from_model(w: Window, method: str, data: dict | None, latency_s: float, err: str = "", base: dict | None = None) -> Report:

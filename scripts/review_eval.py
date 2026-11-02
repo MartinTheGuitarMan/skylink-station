@@ -72,6 +72,17 @@ def hybrid_text(w: review.Window, base: dict) -> str:
     return "\n".join(head + [f"{ln} | rules_label={base[x.aid]}" for ln, x in zip(rest, w.alerts)])
 
 
+def word_report(client, w: review.Window, rep: review.Report, log) -> review.Report:
+    """R4's second call: the model words the settled labels, and the words are checked like any other output."""
+    final = "\n".join(f"{ln} | final_label={rep.labels[x.aid]}" for ln, x in zip(w.text().splitlines()[3:], w.alerts))
+    text = "\n".join(w.text().splitlines()[:3]) + "\n" + final + "\nFault streams: " + (", ".join(rep.fault_streams) or "none")
+    t0 = time.perf_counter()
+    r = client.call("summarize", {"text": text, "max_words": review.MAX_WORDS})
+    log.write(json.dumps({"window": w.id, "method": rep.method + "/summary", "raw": r.raw[:4000], "error": r.error}) + "\n")
+    data = r.data if r.ok and isinstance(r.data, dict) else {}
+    return review.with_summary(rep, w, data.get("summary", ""), time.perf_counter() - t0)
+
+
 def client_for(name: str, spec: str, timeout: int):
     from skylink.agent.minions import MinionsClient
     backend, model = ("ollama", spec[7:]) if spec.startswith("ollama:") else ("lmstudio", spec)
@@ -103,6 +114,8 @@ def run_model(name, client, method, windows, log, deadline, shots):
             r = client.call("extract", {"text": text, "schema": schema, "hint": HYBRID_HINT if base else REPORT_HINT})
             rep = review.from_model(w, f"{name}/{method}", r.data if r.ok else None, time.perf_counter() - t0,
                                     "" if r.ok else (r.error or "error"), base)
+            if method == "r4" and rep.valid and not rep.summary.strip():
+                rep = word_report(client, w, rep, log)
             log.write(json.dumps({"window": w.id, "method": rep.method, "raw": r.raw[:4000], "error": r.error}) + "\n")
         reports.append(rep)
         print(f"{name}/{method}: {i + 1}/{len(windows)} {rep.latency_s:.1f}s summary_ok={rep.summary_ok} {rep.why[:60]}",
