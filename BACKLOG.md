@@ -17,10 +17,9 @@ written off with a reason (stop rule, `docs/success-criteria.md`). New ideas go 
    first. One short day-host run on stored cases.
 5. **Teacher loop.** After 5+ inbox nights: Claude's reviewed answers (`examples.jsonl` on the night host) as the 4B edge model's
    worked examples; does its accuracy on the residue rise night by night? Pre-register first.
-6. **ARF cost (H8, RQ5)**: a short per-step cost measurement of the ARF regressor on the day host (a few hours of event time, not a
-   night), enough to read H8's cost ratio and the complexity break-even.
 
 ## Closed (done)
+- **ARF cost (H8, RQ5)** (2026-11-02): 10-28x lin_lag at 0.7-1.9 ms per step; wins on vibration, loses on wind (`reports/arf-cost-2026-11-02.md`).
 - **Night fallback** (2026-10-29): `nightly.sh` runs `config/default-queue.txt` (dev seeds) when nothing queued ran, logs the commit
   in `runs/night-log.tsv`; the pass lists missed passes with `scripts/missed_passes.py`. See `docs/night-fallback.md`.
 - **Bootstrap CI of the macro MAE ratio in `c5b_check`** (2026-10-29): paired on hours across streams; the bench stores

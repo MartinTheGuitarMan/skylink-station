@@ -52,7 +52,7 @@ morning), after the night on the night host. Do one pass, report, stop. The rule
    Qwen3-14B and gemma-4-e4b, R2-R4 (pilot on 8 windows done, iterations 16 and 19), then the full 40 windows in chunks (gemma-4-e4b done 2026-10-31; Qwen3-14B R3 and 32 windows of R4 done 2026-11-01, next its R2, then R4 with the summary in a second call, built 2026-11-02; skip a pass when another model sits loaded, do not unload it)
    (`review_eval.py run --until`). Battery: skip, say so.
 1d. ~~**Ontology experiments**~~ Experiments 2-5 written off 2026-10-25 (owner; O1 answered the question). Instead: backlog open
-   items 4 (knowledge or model) and 6 (ARF cost), on the day host like 1c.
+   item 4 (knowledge or model), on the day host like 1c (ARF cost done 2026-11-02).
 2. ~~**Backlog 1, base arm and backfill strategies** (C3, C6).~~ Done on dev seeds 1-3 (iteration 12): C6 ratios per phase
    (`--base`) and C3 recovery (`--recovery`). The verdict pipeline must take C3's best River model only and add the edge control.
 3. ~~**Jobs N and E**~~ Written off 2026-10-25 (owner): no verdict depends on them. ~~Instead: the bootstrap CI for C5b~~ Built
