@@ -862,3 +862,21 @@ TLDR: Read `p1-ci` and answered the inbox, because road step 5 needs job P check
 
 Night 2026-11-01/02: finding (`p1-ci`; ARF cost from the day). Incidents: none in the night; job R chunk skipped.
 Open ideas: 5 (BACKLOG.md, Open).
+
+## Pass 2026-11-03: job P on seed 2 with the CI; Qwen3-14B per alert and as writer with a summary call
+
+TLDR: Read `p2-ci` and ran two job R chunks, because road step 5 wants job P's CI readings and road 1c wants Qwen3-14B's R2 and R4; the model edged past the rule on seed 2 inside overlapping CIs, and the larger model is worse than the 4B one per alert.
+**Night.** `p2-ci` ran offline, about 23:00 to 04:56, VM stopped after the inbox. Inbox: e17 applied (40 answers, 0 rejected), nothing left to ask. No simulation: `locked-101r` stays commented out (the VM filesystem check is the owner's). No missed passes.
+**Disk.** Night host 127 GB free at 23:00, 126 at 04:56, 128 now. Influx data 51G; VM disk 39 GB free of 98. Above the 100 GB bar for the first time since 2026-10-31; nothing deleted by a pass or night job.
+**Job P, `p2-ci`, seed 2, 3 days** (`runs/night/agent/proposals-p2-ci.txt`). Why: the second CI reading after `p1-ci`. Result: rules 0.9577 [0.9181, 0.9943], worst pressure 1.1747, fail. qwen3:8b 0.9514 [0.9209, 0.9778], worst pressure 1.1296, fail. gemma3:4b 1.0, no switch, fail. C5c: qwen3:8b invalid 0.008 (2 timeouts in 250), p50 56.75 s, p95 168.19 s, accepted 0.692; gemma3:4b invalid 0.0, p50 9.7 s.
+**Read honestly.** The rule repeats its 2026-10-23 seed 2 reading (0.958, pressure 1.175) to the third place, as it did on seed 1. The model moved from 0.961 to 0.951, a point, and now sits a point ahead of the rule at the point estimate; the CIs overlap almost fully and no paired model-vs-rule CI exists. Both fail C5b on pressure. One run per seed.
+**Decision.** Finding: the recipe's "the model is behind the rule on every seed" no longer holds on seed 2; recipe updated. Use the rule stays the advice (same gain, a minute per call, no CI separation). `p3-ci` queued to finish the set.
+**Escalation.** e17: edge 0.812, final 0.891, answers 0.775, 9 fixed, 0 broken. Pooled 7 nights (1076 alerts): edge 0.86, final 0.896, gain +0.037 [0.025, 0.05], 30 fixed, 0 broken.
+**Job R, Qwen3-14B, R2 on 40 windows** (`reports/review-q14-r2-2026-11-03.md`, day host on power, 9 min). Why: road 1c's next open piece. Result: 0.685 [0.568, 0.782], -0.258 [-0.377, -0.159] vs R1; fault precision 1.0, recall 0.364; p50 12.4 s a window; 0 invalid.
+**Job R, Qwen3-14B, R4 with the summary in its own call** (`reports/review-q14-r4s-2026-11-03.md`, 20 min, stopped at the budget after 24 windows). Result: 0.881 [0.775, 0.946], -0.036 [-0.097, +0.000] vs R1, 5 overrides, fault P/R 0.448/0.867, summaries valid 0.917 (22 of 24: one 87 words against the 80 limit, one left empty after the summarize minion refused 106 words), p50 38 s a window.
+**Read honestly.** One model, one seed, partial R4. Per alert the 14B model is near the triage rules (R0 0.677) and below the 4B model (0.781): it almost never calls a fault. As writer it again overrides wrongly, as on 2026-11-01 (-0.028 on 32 windows). The second call restores the summary (0.0 to 0.917), so asking for a report field by its own call works; length still needs the code check. LM Studio loaded the model with 32k context, not the road's 16k; it was unloaded after the run.
+**Decision.** Recipe job R updated (`dev`). Road 1c: Qwen3-14B is done in substance; the last 16 R4 windows add little. Job R's last question, whether it joins the locked runs, is the default already written in road step 5 (reported claim outside the verdict rule).
+**Minions.** No `summarize_file`: the logs were short enough to read directly. `scan_diff` before the push (below). Router not asked: the steps were fixed by the road.
+
+Night 2026-11-02/03: finding (`p2-ci`; job R R2 and R4 from the day). Incidents: none.
+Open ideas: 5 (BACKLOG.md, Open).

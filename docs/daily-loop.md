@@ -49,7 +49,7 @@ morning), after the night on the night host. Do one pass, report, stop. The rule
 1b. ~~**Escalation inbox, pooled read**~~ Done 2026-10-31 on 5 nights (`reports/escalation-inbox-2026-10-31.md`): residue escalation pays on dev.
    The inbox keeps running: answer it in step 2b every pass.
 1c. **Job R model arms** (C5d): on the day host, on power, at most 30 min a pass, `nice`d, one model loaded at a time (16k context):
-   Qwen3-14B and gemma-4-e4b, R2-R4 (pilot on 8 windows done, iterations 16 and 19), then the full 40 windows in chunks (gemma-4-e4b done 2026-10-31; Qwen3-14B R3 and 32 windows of R4 done 2026-11-01, next its R2, then R4 with the summary in a second call, built 2026-11-02; skip a pass when another model sits loaded, do not unload it)
+   Qwen3-14B and gemma-4-e4b, R2-R4 (pilot on 8 windows done, iterations 16 and 19), then the full 40 windows in chunks (gemma-4-e4b done 2026-10-31; Qwen3-14B R3 and 32 windows of R4 done 2026-11-01, its R2 and 24 windows of R4 with the summary in a second call done 2026-11-03, so 1c is done in substance; skip a pass when another model sits loaded, do not unload it)
    (`review_eval.py run --until`). Battery: skip, say so.
 1d. ~~**Ontology experiments**~~ Experiments 2-5 written off 2026-10-25 (owner; O1 answered the question). Instead: backlog open
    item 4 (knowledge or model), on the day host like 1c (ARF cost done 2026-11-02).

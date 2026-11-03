@@ -6,10 +6,10 @@ written off with a reason (stop rule, `docs/success-criteria.md`). New ideas go 
 ## Open
 1. **Locked-seed verdict runs** (seeds 101-105, 7 days, all streams; road step 5). Inputs ready 2026-10-30: C2 measured on
    `dev-c2-1x` (holds), C7 and C8 shown working on dev (`reports/verdict-dev-r.md`). **Paused 2026-10-31**: the night host's disk ran
-   out 37 min into `locked-101` and the Docker VM's disk broke. After that, 102-105 and the C7 replicate `locked-101b`, one a night. Blocked on the owner: 100 GB free (88 on 2026-11-02) and the VM filesystem check. Job P check done 2026-11-02 (`p1-ci`).
+   out 37 min into `locked-101` and the Docker VM's disk broke. After that, 102-105 and the C7 replicate `locked-101b`, one a night. Blocked on the owner: the VM filesystem check (disk is no longer the block: 127 GB free at 23:00 on 2026-11-02, 128 on 2026-11-03). Job P check done 2026-11-02 (`p1-ci`).
 2. **Job R, retrospective review (C5d)**: rules arm done on dev seed 3 (iteration 13, R1 0.943). Pilot on 8 windows done for
-   Qwen3-14B and gemma-4-e4b, R2-R4 (iterations 16, 19). gemma-4-e4b on 40 windows done 2026-10-31. Qwen3-14B: R3 on 40 and R4 on 32 windows done 2026-11-01. Left: its R2, and R4 with the summary in a second call (built 2026-11-02, `word_report`; not yet run live); then ask the owner whether job R joins
-   the locked runs.
+   Qwen3-14B and gemma-4-e4b, R2-R4 (iterations 16, 19). gemma-4-e4b on 40 windows done 2026-10-31. Qwen3-14B: R3 on 40 and R4 on 32 windows done 2026-11-01. R2 (0.685) and R4 with the summary in a second call (24 windows, 0.881, summaries 0.917) done 2026-11-03. Left: whether job R joins
+   the locked runs; default in road step 5 (reported claim outside the verdict rule).
 3. **Night host disk: where do 70-90 GB a night go?** Time Machine local snapshots holding the rewritten blocks of the VM's sparse disk is
    the leading explanation, not proved (2026-11-01: 101 to 35 GB in a day with no simulation, 19 snapshots; the VM data disk holds about 92 GB on the host and the VM uses about 59). The owner's call how to change it (it is outside this repo).
 4. **Knowledge or model?** Give Qwen3-14B and gemma-4-e4b the station physics text Claude had (`docs/slm-backend.md`) on the 200
