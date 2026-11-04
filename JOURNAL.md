@@ -880,3 +880,16 @@ TLDR: Read `p2-ci` and ran two job R chunks, because road step 5 wants job P's C
 
 Night 2026-11-02/03: finding (`p2-ci`; job R R2 and R4 from the day). Incidents: none.
 Open ideas: 5 (BACKLOG.md, Open).
+
+## Pass 2026-11-04: job P on seed 3 with the CI; first simulation queued since the void
+
+TLDR: Read `p3-ci` and queued a dev replicate for tonight, because road step 5 wants job P's CI readings on all three dev seeds and the host is above the 100 GB bar again; the model still passes C5b on no seed, the rule on two of three.
+**Night.** `p3-ci` ran offline, about 23:00 to 04:47, VM stopped after the inbox. Inbox: nothing left to ask; pooled 7 nights as in the last pass (gain +0.037 [0.025, 0.05]). No simulation ran: `locked-101r` is commented out. No missed passes. The VM cold-started and the stack came up without trouble.
+**Disk.** Night host 124 GB free now (125 at 04:47). Influx data 51G; VM disk 39 GB free of 98. Above the bar; nothing deleted.
+**Job P, `p3-ci`, seed 3, 3 days** (`runs/night/agent/proposals-p3-ci.txt`). Why: the third CI reading after `p1-ci` and `p2-ci`. Result: rules 0.9472 [0.9218, 0.9702], C5b pass, worst wind 1.0. qwen3:8b 0.9657 [0.9381, 0.9951], fail on pressure 1.0261. gemma3:4b 1.0, no switch, fail. C5c qwen3:8b: invalid 0.028 (7 of 250, the 300 s timeout), p50 55.2 s, p95 165.1 s, accepted 0.722; gemma3:4b invalid 0.0, p50 7.5 s.
+**Read honestly.** One run per seed. The model's old seed 3 reading was 0.970; it moved a little under half a point. Across seeds 1-3 the rule is 0.950, 0.958, 0.947 and the model 1.002, 0.951, 0.966: the rule passes C5b on 2 of 3, the model on 0. No paired model-vs-rule CI exists.
+**Decision.** No finding on the model-vs-rule question (it repeats the picture of the last two readings). Recipe updated: advice stays "use the rule". Job P's dev set on seeds 1-3 is complete. Queue tonight: `dev-s3-r` (seed 3, 7 d, 60x, a replicate on the current code, the C7 hash check; about 3 h 40 min). `locked-101r` stays commented out until the owner has done the VM filesystem check.
+**Minions.** Logs short enough to read directly, so no `summarize_file`; `scan_diff` before the push (below).
+
+Night 2026-11-03/04: no finding (`p3-ci` completes the set and repeats the earlier picture). Incidents: none.
+Open ideas: 5 (BACKLOG.md, Open).

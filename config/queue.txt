@@ -10,3 +10,4 @@ dev-s2-r config/scenario-default.toml 2 7 60
 dev-s1-r config/scenario-default.toml 1 7 60
 # locked-101 config/scenario-default.toml 101 7 60   # VOID 2026-10-31: stopped by a full host disk, never read (docs/success-criteria.md)
 # locked-101r config/scenario-default.toml 101 7 60   # clean restart: enable only when the VM disk is checked and 100 GB are free
+dev-s3-r config/scenario-default.toml 3 7 60
