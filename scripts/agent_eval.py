@@ -56,11 +56,20 @@ def metrics(truth, pred, lats=None, invalid=0):
     return out
 
 
+def with_knowledge(hint: str, path: str | None) -> str:
+    """O2 (docs/success-criteria.md, 2026-11-05): append the station's physics text to the triage hint, before any worked examples."""
+    if not path:
+        return hint
+    return hint + "\n\nStation knowledge:\n" + Path(path).read_text().strip()
+
+
 def run(a):
     pool = load()
     cases = alerts.balanced(pool, a.per_class, seed=7)
     truth = [c.label for c in cases]
-    hint = TRIAGE_HINT if not a.fewshot else alerts.fewshot_hint(TRIAGE_HINT, pool, {c.id for c in cases}, a.fewshot)
+    hint = with_knowledge(TRIAGE_HINT, a.knowledge)
+    if a.fewshot:
+        hint = alerts.fewshot_hint(hint, pool, {c.id for c in cases}, a.fewshot)
     deadline = window_end(a.until)
     res = {"rules": metrics(truth, [alerts.rules_baseline(c) for c in cases]),
            "constant_real_event": metrics(truth, ["real_event"] * len(cases))}
@@ -117,6 +126,7 @@ if __name__ == "__main__":
     r = sub.add_parser("run"); r.add_argument("--models", required=True); r.add_argument("--per-class", type=int, default=30)
     r.add_argument("--id", required=True); r.add_argument("--timeout", type=int, default=120)
     r.add_argument("--fewshot", type=int, default=0, help="worked examples per class in the hint (from cases outside the eval set)")
+    r.add_argument("--knowledge", help="text file with the station's physics, appended to the triage hint (O2)")
     r.add_argument("--until", help="stop cleanly at this Europe/Stockholm clock time, e.g. 06:00")
     r.add_argument("--menus", action="store_true", help="O1: offer only the causes the station allows on the alert's stream")
     p = sub.add_parser("report"); p.add_argument("--id", required=True)

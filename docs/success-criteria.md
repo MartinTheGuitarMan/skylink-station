@@ -215,3 +215,11 @@ After every outage cycle, points stored in the InfluxDB raw bucket = points the 
   run names were renamed to match (git history keeps the old ones). No threshold, verdict rule or hypothesis changes.
 
 - **2026-10-31, owner: the partial `locked-101` is void, and seed 101 restarts clean as `locked-101r`.** The run stopped at block 1774 of 10080 because the host disk filled and the VM's disk broke, not for any result. No outcome of it was read, and none may be: it is not scored, not compared and not used for any decision. Its seed is not spent, because this is not a re-run for a better number, and the simulator's stream for seed 101 is unchanged. Its points stay stored, marked void, until the owner decides. `locked-101b` stays the C7 replicate. Preconditions before `locked-101r`: VM answering, its disk checked, at least 100 GB free on the host.
+- 2026-11-05: **O2, station knowledge in the hint** (backlog 4: knowledge or model?). Written before the run. The job-T triage call gets
+  the physics text `docs/station-knowledge.md` (what each stream's real processes and faults look like; no thresholds, no numbers,
+  not distilled from Claude's answers) appended to the hint, after the base hint and before the worked examples. Same 300 balanced dev
+  cases (seed 7), same three worked examples per class, no menus, same models: gemma-4-e4b and Qwen3-14B on the day host, one at a
+  time. Compared with the stored runs without it (`day-fs3`: e4b 0.762; `five-q14-t3`). Reported claim, not a verdict rule.
+  "Knowledge helps" for a model if three-class macro-F1 rises by >= **+0.03** with the paired bootstrap CI excluding 0. "The gap to
+  Claude closes" if a model reaches >= **0.90** on the 200 escalation cases (Claude 0.935 there), which would mean the edge needs to
+  escalate less. *H15 (guess):* both gain; the 4B model gains more; the gain is on temp and pressure and on vibration.
