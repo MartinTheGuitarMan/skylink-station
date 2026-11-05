@@ -893,3 +893,17 @@ TLDR: Read `p3-ci` and queued a dev replicate for tonight, because road step 5 w
 
 Night 2026-11-03/04: no finding (`p3-ci` completes the set and repeats the earlier picture). Incidents: none.
 Open ideas: 5 (BACKLOG.md, Open).
+
+## Pass 2026-11-05: O2 station knowledge in the hint (gemma-4-e4b)
+
+TLDR: Read `dev-s3-r` and tested whether a physics text in the triage hint helps a small model, because backlog 4 asked "knowledge or model?"; it did not help enough (+0.011), so the gap to Claude is not closed by prose.
+**Night.** `dev-s3-r` (seed 3, 7 d, 60x) finished ok; hash identical to `dev-s3` (436a2afc...), so C7 holds on the current code. Inbox: nothing left to ask; pooled 7 nights unchanged (gain +0.037 [0.025, 0.05]). No missed passes. Night 2026-11-04/05: no finding.
+**Disk.** Night host 35 GB free now (123 at 23:00, 38 at 02:32): the run took about 85 GB, as before. Influx data 60G; VM disk 30 GB free of 98. Under the 100 GB bar, so a simulation tonight would not start (`MIN_SIM_FREE_GB`). Nothing deleted by this pass. `dev-s3-r` raw points are the same as `dev-s3`, which has a verified cold export; export of `dev-s3-r` and the drop of finished dev runs are the owner's call (disk watch).
+**O2** (pre-registered 2026-11-05 in `docs/success-criteria.md`, `runs/agent/o2-e4b`). Why: road backlog 4. Result: e4b 3-shot with the physics text 0.773 vs 0.762 without (`day-fs3`), paired CI of the difference [-0.031, +0.052]; not shown (bar +0.03). By stream, correct answers without/with: temp 60/67 of 72, pressure 27/29 of 33, wind 40/36 of 54, vibration 65/59 of 88, solar 40/43 of 53. Invalid 0.
+**Read honestly.** One model, one run. The text helps where the cause is excluded by physics and hurts where the model must weigh a shape; H15 is wrong on vibration. The Qwen3-14B arm did not run: `qwen/qwen3-14b` is no longer on the day host (the run produced 300 invalid answers, the output was deleted). No download without asking.
+**Decision.** Recipe updated. Backlog 4 kept open for the 14B arm only. The text file stays as the registered input.
+**Queue tonight.** Nothing: disk is under 100 GB, so no simulation would start; the escalation inbox has nothing to ask.
+**Minions.** Logs short, no `summarize_file`; `scan_diff` before the push.
+
+Night 2026-11-04/05: no finding (`dev-s3-r` replicates dev-s3, hash equal). Day work: O2 not shown.
+Open ideas: 5 (BACKLOG.md, Open).

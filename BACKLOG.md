@@ -12,9 +12,7 @@ written off with a reason (stop rule, `docs/success-criteria.md`). New ideas go 
    the locked runs; default in road step 5 (reported claim outside the verdict rule).
 3. **Night host disk: where do 70-90 GB a night go?** Time Machine local snapshots holding the rewritten blocks of the VM's sparse disk is
    the leading explanation, not proved (2026-11-01: 101 to 35 GB in a day with no simulation, 19 snapshots; the VM data disk holds about 92 GB on the host and the VM uses about 59). The owner's call how to change it (it is outside this repo).
-4. **Knowledge or model?** Give Qwen3-14B and gemma-4-e4b the station physics text Claude had (`docs/slm-backend.md`) on the 200
-   escalation edge cases; if most of the gap to Claude (0.935 vs 0.76) closes, the edge needs to escalate far less. Pre-register
-   first. One short day-host run on stored cases.
+4. **Knowledge or model?** O2 run 2026-11-05 on gemma-4-e4b: physics text in the hint +0.011 (not shown; helps temp and pressure, hurts wind and vibration). Left: Qwen3-14B arm (the model is gone from the day host; a download needs the owner), and the 200 escalation cases. Default: write off after the owner's answer or two passes.
 5. **Teacher loop.** After 5+ inbox nights: Claude's reviewed answers (`examples.jsonl` on the night host) as the 4B edge model's
    worked examples; does its accuracy on the residue rise night by night? Pre-register first.
 
