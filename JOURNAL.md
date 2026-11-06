@@ -907,3 +907,15 @@ TLDR: Read `dev-s3-r` and tested whether a physics text in the triage hint helps
 
 Night 2026-11-04/05: no finding (`dev-s3-r` replicates dev-s3, hash equal). Day work: O2 not shown.
 Open ideas: 5 (BACKLOG.md, Open).
+
+## Pass 2026-11-06: idle night, nothing allowed to build
+
+TLDR: Read last night and found it idle, because the night host had 20 GB free and a simulation needs 100; no new step on the road is open without the owner, so nothing was built and nothing queued.
+**Night.** 2026-11-05: no queued work ran (default queue on code 9eba029), `sim queue skipped: disk low for a simulation (20 GB free, need 100)`. Inbox: nothing left to ask; pooled 7 nights unchanged (gain +0.037 [0.025, 0.05]). `scripts/missed_passes.py`: 1 night ran without new work (2026-11-05, idle, 0 behind main); not a finding.
+**Disk.** Night host 80 GB free now (20 at 23:00, so about 60 GB came back without anything deleted by this pass). Influx data 61G; VM disk 29 GB free of 98. Still under the 100 GB bar. Export of `dev-s3-r` and the drop of finished dev runs are the owner's call.
+**Blocked.** Road step 5 (locked runs) waits on the owner's VM filesystem check and the 100 GB bar. Backlog 4's Qwen3-14B arm needs a model download (owner). Nothing else on the road is open.
+**Queue tonight.** Nothing: no simulation would start under 100 GB; the default fallback queue skips for the same reason.
+**Minions.** Logs short, read directly. `scan_diff` before the push.
+
+Night 2026-11-05/06: no finding (idle, disk low). Incidents: disk low, nothing ran.
+Open ideas: 5 (BACKLOG.md, Open).
