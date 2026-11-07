@@ -919,3 +919,15 @@ TLDR: Read last night and found it idle, because the night host had 20 GB free a
 
 Night 2026-11-05/06: no finding (idle, disk low). Incidents: disk low, nothing ran.
 Open ideas: 5 (BACKLOG.md, Open).
+
+## Pass 2026-11-07: idle night again, nothing allowed to build
+
+TLDR: Read last night and found it idle again, because the night host had 67 GB free at 23:00 and a simulation needs 100; the road has no open step without the owner, so nothing was built or queued.
+**Night.** 2026-11-06: no queued work ran (default queue on code 66a1fab), `sim queue skipped: disk low for a simulation (66 GB free, need 100)`. Inbox: nothing left to ask; pooled 7 nights unchanged (gain +0.037 [0.025, 0.05]). `scripts/missed_passes.py`: 1 night ran without new work (2026-11-06, idle, 0 behind main); not a finding.
+**Disk.** Night host 97 GB free now (67 at 23:00; the free space keeps coming back by itself, nothing deleted by this pass). Influx data 61G; VM disk 29 GB free of 98. Just under the 100 GB bar. Export of `dev-s3-r` and the drop of finished dev runs are still the owner's call.
+**Blocked.** Road step 5 (locked runs) waits on the owner's VM filesystem check and the 100 GB bar. Backlog 4's Qwen3-14B arm needs a model download (owner).
+**Queue tonight.** Nothing new. The default queue stays; it runs only if the host is above 100 GB at 23:00.
+**Minions.** Logs short, read directly. `scan_diff` before the push.
+
+Night 2026-11-06/07: no finding (idle, disk low). Incidents: disk low, nothing ran.
+Open ideas: 5 (BACKLOG.md, Open).
