@@ -8,6 +8,115 @@ every 7-day run writes about 9 GB of scoring rows and nothing ever removes them;
 dropping them frees about 60 GB, and the 100 GB "disk low" gate fires because of how that data is rewritten, not because of the
 raw sensor data.
 
+## 0. The plan in one page: a bounded steady state
+
+Goal (owner, 2026-11-08): InfluxDB stops growing without bound, and an alert fires before "disk low" idles a night.
+
+**The rule.** InfluxDB holds only (a) the run in progress, (b) finished runs that are not yet scored, exported and verified, (c) the
+newest 2 finished dev runs, (d) one reference run (`dev-s3`), (e) all `truth_event` points, and (f) every locked run until its
+verdict is written (owner's rule; locked drops stay his decision). Everything else is exported to Cold, verified, and dropped.
+
+**Steady-state size** (InfluxDB data, at 9.7 GB a run):
+- dev phase: 7.3 (reference) + 2 x 9.7 (newest) + 9.7 (running) = **about 36 GB at night's end, about 27 GB after the morning drop**.
+  Today it is 69 GB, so this is a step down of about 35 to 40 GB, then flat.
+- locked phase: 6 locked runs x 9.7 = 58 GB held until the verdict, plus the reference 7.3 = **about 66 GB peak**, flat after that
+  (a seventh run is not queued until one is released). This fits the 99 GB VM disk with about 30 GB free.
+
+**Nightly step** (new `scripts/retain.sh`, called at the end of `nightly.sh` and once by the daily pass; nothing runs without the
+owner's go to enable it): for each finished dev run beyond the keep-2 window, in order: `verdict.py collect` has run (or the run
+is a C7 replicate), `cold-export.sh` (raw, exists) and `cold-export.sh --forecasts` (does not exist yet), `--verify`, then the
+drop. It refuses a locked run, a void run, a run with no verified export, and anything when Cold is not mounted. It prints one line
+per run. The raw-only path that exists today frees **7 % of a run** (0.72 of 9.7 GB), so it cannot bound growth alone: the forecasts
+exporter (section 6, step 1) is the piece that makes the steady state possible.
+
+**Early warning** (written to `runs/last-night.txt` as `ALERT:` lines, which the daily pass already reads and must put first under
+`Behöver dig:`; the nightly step also sends one macOS notification on the night host):
+
+| level | condition (checked at 22:30 by a small job, and at night's end) | action |
+|---|---|---|
+| yellow | InfluxDB data over 45 GB, or VM disk under 40 GB free, or host free under 60 GB | the retain step runs now; say it in the report |
+| red | InfluxDB data over 65 GB (dev phase), or VM disk under 25 GB free, or host free under 40 GB | no new run is queued; owner is told the same day |
+| stop | VM disk under 25 GB free at the start of a run (today the guard is 6 GB, which a 9.7 GB run can cross) | the run is skipped, as `MIN_VM_FREE_GB` does now |
+
+The 22:30 check matters because the 100 GB host gate (`MIN_SIM_FREE_GB`) is read at 23:00 with no time to react; snapshots expire
+on their own clock (section 5).
+
+**Smallest first step he can approve today (no new code).** Drop the forecasts and raw points of the two C7 replicates `dev-s3-r` and
+`dev-s3-r2`: 17.8 + 1.5 = **about 19 GB** in InfluxDB. Nothing is lost that the simulator cannot recreate: same seed and code gave
+the same chain hash three times (`436a2afc...`), their `summary.json` is kept, and `dev-s3` stays as the reference. It needs an owner
+exception to the "export first" rule for these two, because `drop-raw.sh` refuses runs with no export. In the same sitting, run the
+existing `drop-raw.sh` for the six runs that already have a verified export (`dev-s1 dev-s2 dev-s1-drift dev-s1-r dev-s2-r
+dev-s3`): 4.3 GB. Together about 23 GB, taking the VM disk from 22 to about 45 GB free, enough for two runs plus the 25 GB stop
+level. Before it, the read-only snapshot test below starts, so the host effect can be read the next day. Honest limit: this reduces
+the VM disk use, not the host's, until trim and snapshot expiry have happened (next section).
+
+### Does dropping inside Influx give the host disk back? (backlog item 3, read-only test)
+
+The leading explanation (JOURNAL, backlog 3) is that Time Machine local snapshots hold the rewritten blocks of the VM's sparse
+data disk (`~/.colima/_lima/_disks/colima/datadisk`, 73 GB real, 100 GB apparent). If true, deleting data inside InfluxDB does not
+raise the host's free space until (1) the VM releases the blocks (`fstrim`) and (2) the snapshots that still reference them expire
+(about 24 h, hourly snapshots; 13 exist now). Measurements so far: 12 to 13 hourly snapshots since 2026-11-07 23:48; the host fell
+from 113 GB to 12 GB free across the 11-07 run while InfluxDB grew 8 GB; it recovered 60 GB by itself over 11-05 to 11-06.
+
+Test, read-only, nothing changed: sample every 30 min for 24 h (a `launchd` job or a loop in a terminal on the Mini, output to a file):
+
+```bash
+date '+%F %T'; df -k /System/Volumes/Data | tail -1
+du -sk ~/.colima/_lima/_disks/colima/datadisk        # real blocks of the VM disk
+tmutil listlocalsnapshots / | wc -l                  # number of local snapshots
+diskutil apfs listSnapshots /System/Volumes/Data     # names and sequence numbers, to see when the oldest one goes
+```
+
+Reading: if host free jumps up in steps at the moments the oldest snapshot disappears while `datadisk` stays at 73 GB, the
+explanation holds. Then, in order of preference (each is outside this repo, so proposed, not run):
+
+1. After a drop, wait 24 h, then `colima ssh -- sudo fstrim -v /var/lib/docker` and read `du -sk datadisk` again.
+2. `tmutil thinlocalsnapshots / 80000000000 4` (root; deletes local snapshots until 80 GB are free; the real backups on TM-Mini are
+   untouched), run by `nightly.sh` before the 100 GB check when free space is lower. Irreversible for those snapshots only.
+3. `sudo tmutil addexclusion -p ~/.colima` (reversible with `removeexclusion`; `tmutil isexcluded` says it is included today).
+   Snapshots are per volume, so this may not stop them from holding the blocks; the sampling above tells in one night.
+4. Move the Colima disks to a volume that Time Machine does not snapshot (an external SSD; the USB drives here are slower and the
+   VM broke once on an I/O error), last, after a test.
+
+**How to verify the host's free space really rose:** `df -k /System/Volumes/Data` before the drop, 5 h later (after the full
+compaction), after `fstrim`, and 24 h later (after snapshot expiry). The number that matters is the last one, and it should
+stay up through the next run's night.
+
+### Restore: needed for what, and how
+
+- Dev runs can be recreated from their seed (C7 holds: same hash three times) at 3 h 40 min and 9.7 GB a run, with the **current**
+  model set. Not recreatable: `dev-s1` and `dev-s2` forecasts (older code, fewer models), any locked run, and the void partial.
+  So a restore matters for those, and for nothing else.
+- Built (this branch): `src/skylink/coldrestore.py`, `scripts/cold-restore.sh <run> <bucket>`. It verifies the export offline,
+  refuses an unmounted volume or a bucket that already holds the run, writes line protocol with exact floats, then compares
+  per-(stream, field) count, sum, min and max with the Parquet. No default bucket; nothing is deleted on a mismatch. 10 tests with an
+  in-memory target (round trip, corrupt file, existing run, missing volume, count mismatch, value mismatch); 149 tests pass.
+  Raw sensor data only: the forecasts restore is part of the forecasts exporter (step 1).
+- Cost: a restore writes the run's points again (87.6 million for a raw run, 0.72 GB in InfluxDB, written in 5 000-line batches),
+  so about 1 GB of VM disk per 1 GB of TSM; expect minutes to tens of minutes, to be measured in the live test.
+- **Precondition for approving any drop of non-recreatable data:** one live round trip has passed. Live test, small, Martin to approve
+  (it writes to the live InfluxDB, a scratch bucket of a few MB, nothing else):
+
+```bash
+# on the night host, in the repo, VM up; mini-smoke-1 is 3.1 MB on Cold with a verified export
+docker exec skylink-influxdb-1 influx bucket create --name restore-test --retention 0 --org "$INFLUX_ORG" --token "$INFLUX_TOKEN"
+scripts/cold-restore.sh mini-smoke-1 restore-test     # prints "restore ok" only if counts, sums, min and max match the export
+scripts/cold-export.sh --verify mini-smoke-1          # the export itself is unchanged
+docker exec skylink-influxdb-1 influx bucket delete --name restore-test --org "$INFLUX_ORG" --token "$INFLUX_TOKEN"
+```
+
+  Then, for a size and time reading, repeat with a full run (`dev-s1`, 0.72 GB) when the VM disk has 5 GB free to spare.
+
+### The existing cold-export has already run live
+
+The journal (iteration 22) calls it untested live. `runs/cold-export.log` on the night host and the Cold volume show otherwise: after
+a first failed attempt (`mount: command not found`, fixed in the script's PATH), 11 runs are exported and verified on
+`/Volumes/Cold/skylink` (`dev-s1`, `dev-s2`, `dev-s1-drift`, `dev-s1-r`, `dev-s2-r`, `dev-s3`, `dev-c2-1x`, three base smokes,
+`mini-smoke-1`), each 87.5 million points in about 15 minutes and 551 to 564 MB. Not exported: `dev-s2-drift` (void), `dev-s3-r`,
+`dev-s3-r2`, `locked-101` (void). A "data lake" step is needed only for the gap that the design leaves: **query access** to old
+Parquet (nothing reads it; a `duckdb`/`pyarrow` one-liner over `/Volumes/Cold/skylink/<run>/*.parquet` would do) and the missing
+forecasts export. Neither is built or proposed beyond that.
+
 ## 1. What is in the volume
 
 Docker volume `skylink_influx-data`: InfluxDB **2.7.12** (image `influxdb:2.7`), 69 GB of engine files (73 GB on the VM disk,
@@ -177,7 +286,7 @@ same run, so Parquet is about 0.78 of TSM. A full-column export of the nine dev 
 50 GB**; a compact export (store `yhat` per series and `y` once per stream and second, derive the rest) would be about a quarter of
 that. Compact is an estimate and needs the equality test below first.
 
-### Recommendation: B, in six steps, one at a time, with the owner's go at steps 2 and 3
+### Recommendation: B, in six steps (the one-page version is section 0), one at a time, with the owner's go at steps 2 and 3
 
 1. **Build and test the exporter** (repo only, no night-host change): `src/skylink/coldexport.py` gets a `forecasts` mode: Parquet per
    run and measurement, one row per (time, arm, stream, model, horizon, phase, rt) with the field columns, zstd, one-hour windows
