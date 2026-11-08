@@ -931,3 +931,15 @@ TLDR: Read last night and found it idle again, because the night host had 67 GB 
 
 Night 2026-11-06/07: no finding (idle, disk low). Incidents: disk low, nothing ran.
 Open ideas: 5 (BACKLOG.md, Open).
+
+## Pass 2026-11-08: fallback replicate ran, nothing open on the road
+
+TLDR: Read last night and logged the fallback run `dev-s3-r2` (hash equal to `dev-s3`), because the host was above 100 GB at 23:00; the road has no open step without the owner, so nothing was built or queued.
+**Night.** 2026-11-07: fallback, `dev-s3-r2` (seed 3, 7 d, 60x) finished ok, hash 436a2afc... identical to `dev-s3` and `dev-s3-r`: C7 holds a third time on code 349ed3c. Inbox: nothing left to ask; pooled 7 nights unchanged (gain +0.037 [0.025, 0.05]). `scripts/missed_passes.py`: 1 night ran without new work (2026-11-07, fallback, 0 behind main); not a finding.
+**Disk.** Night host 24 GB free now (113 at 23:00, 12 at 02:48): the run took about 100 GB. Influx data 69G; VM disk 21 GB free of 98. Nothing deleted by this pass. Export of `dev-s3-r` and `dev-s3-r2` and the drop of finished dev runs are the owner's call; the fallback list is now used up.
+**Blocked.** Road step 5 (locked runs) waits on the owner's VM filesystem check (VM disk 21 GB free of 98 is also getting tight). Backlog 4's Qwen3-14B arm needs a model download (owner).
+**Queue tonight.** Nothing new; under 100 GB a simulation would not start.
+**Minions.** Logs short, read directly. `scan_diff` before the push.
+
+Night 2026-11-07/08: no finding (fallback replicate, hash equal). Incidents: none.
+Open ideas: 5 (BACKLOG.md, Open).
