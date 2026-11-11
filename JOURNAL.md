@@ -967,3 +967,15 @@ TLDR: Read last night and found it idle, because the night host had 81 GB free a
 
 Night 2026-11-09/10: no finding (idle, disk low). Incidents: disk low, nothing ran.
 Open ideas: 5 (BACKLOG.md, Open).
+
+## Pass 2026-11-11: locked-101r ran, but its raw count is 0.31% short (C8)
+
+TLDR: Read last night and logged the locked run `locked-101r` (seed 101, 7 d), because it finished; its raw-point count is 0.31% below what the simulator emitted with no overflow drops, so under C8 it is void until the owner decides; nothing else was queued.
+**Night.** 2026-11-10: LOCKED RUN `locked-101r` (seed 101, 7 d, 60x, code 13417a1) finished ok, hash cbd20162... Inbox: nothing left to ask; pooled 7 nights unchanged (gain +0.037 [0.025, 0.05]). `scripts/missed_passes.py`: no missed passes. Collect `locked` ok (c2 `dev-c2-1x`).
+**C8.** From `runs/night/verdict/locked/locked-101r.json`: raw points / emitted = 0.9969 on all five streams (temp 6012390 of 6031090, pressure 6019963 of 6038663, wind 12019512 of 12056912, vibration 60155294 of 60342294, solar 3006110 of 3015460); `overflow_dropped` is empty. The dev runs `dev-s1-r` and `dev-s2-r` show 1.0000. C8 says any other difference is a bug and the run's results are void. Same ratio on all streams points at a short gap in storage writes (the VM was cold-started at 23:00), not at a stream fault; cause not yet found. Not read: no C3/C5 numbers from this run.
+**Disk.** Night host 56 GB free now (127 at 23:00, 68 at 02:35). Influx data 56G; VM disk 34 GB free of 98. Under the 100 GB bar, so no simulation starts tonight. Nothing deleted by this pass.
+**Decision.** Locked-101r is treated as void under C8 pending the owner. No further locked run queued: the cause of the gap is unknown and 102 could repeat it; the queue is unchanged and the host is under 100 GB anyway.
+**Minions.** Logs short, read directly. `scan_diff` before the push.
+
+Night 2026-11-10/11: finding (locked run fails C8 data integrity, 0.31% of raw points missing). Incidents: C8 mismatch.
+Open ideas: 5 (BACKLOG.md, Open).
