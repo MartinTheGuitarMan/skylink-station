@@ -979,3 +979,15 @@ TLDR: Read last night and logged the locked run `locked-101r` (seed 101, 7 d), b
 
 Night 2026-11-10/11: finding (locked run fails C8 data integrity, 0.31% of raw points missing). Incidents: C8 mismatch.
 Open ideas: 5 (BACKLOG.md, Open).
+
+## Pass 2026-11-12: idle night, disk low, locked-101r still waits on the owner
+
+TLDR: Read last night and found it idle, because the night host had 33 GB free at 23:00 and a simulation needs 100; the road's next step (locked runs) waits on the owner's call on the C8 gap in `locked-101r`, so nothing was built or queued.
+**Night.** 2026-11-11: no queued work ran (default queue on code 932782f, exhausted or blocked; 33 GB free, need 100). Inbox: nothing left to ask; pooled 7 nights unchanged (gain +0.037 [0.025, 0.05]). `scripts/missed_passes.py`: 1 night ran without new work (2026-11-11, idle, 0 behind main); not a finding.
+**Disk.** Night host 83 GB free now (33 at 23:00). Influx data 57G; VM disk 33 GB free of 98. Under the 100 GB bar. Nothing deleted by this pass.
+**Blocked.** Road step 5 waits on the owner's decision about `locked-101r` (C8, 0.31% short, cause unknown) and on the 100 GB bar. Backlog 4's Qwen3-14B arm needs a model download (owner).
+**Queue tonight.** Nothing new.
+**Minions.** Logs short, read directly. `scan_diff` before the push.
+
+Night 2026-11-11/12: no finding (idle, disk low). Incidents: disk low, nothing ran.
+Open ideas: 5 (BACKLOG.md, Open).
