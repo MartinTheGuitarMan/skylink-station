@@ -1003,3 +1003,10 @@ TLDR: Read last night and found it idle, because the night host had 86 GB free a
 
 Night 2026-11-12/13: no finding (idle, disk low). Incidents: disk low, nothing ran.
 Open ideas: 5 (BACKLOG.md, Open).
+
+## Owner decision 2026-11-13: locked-101r is void; Qwen3-14B download approved
+
+TLDR: Recorded the owner's decisions of 2026-11-13, because the daily pass was waiting on them: `locked-101r` is void under C8 (0.31% of raw points missing, cause unknown), and the Qwen3-14B download for backlog item 4 is approved; no run was queued and no data was dropped.
+- **C8.** Owner (Martin, 2026-11-13): "Void." `locked-101r` (seed 101, 7 d, code 13417a1) does not count towards the locked verdict. Whether seed 101 is run again, and when, is not decided; the cause of the gap stays open, and the disk bar (100 GB) still applies. Do not queue another locked run until the cause is understood or the owner says otherwise.
+- **Backlog 4.** Owner: "Go." `lms get qwen/qwen3-14b --mlx` started on the day host (the Air) at 18:5x; 8.32 GB, about 14 minutes. The model is not loaded and no run uses it yet; the Qwen3-14B arm runs in a night window, nice'd, through the minions as before.
+- **Disk plan.** The retention plan (`docs/disk-growth-and-retention.md`, branch `influx-retention-plan`, commit b5920c4 and two more) awaits the owner's choice of first step. Nothing exported, dropped or restored.
