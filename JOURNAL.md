@@ -991,3 +991,15 @@ TLDR: Read last night and found it idle, because the night host had 33 GB free a
 
 Night 2026-11-11/12: no finding (idle, disk low). Incidents: disk low, nothing ran.
 Open ideas: 5 (BACKLOG.md, Open).
+
+## Pass 2026-11-13: idle night, disk low, locked-101r still waits on the owner
+
+TLDR: Read last night and found it idle, because the night host had 86 GB free at 23:00 and a simulation needs 100; the road's next step (locked runs) still waits on the owner's call on the C8 gap in `locked-101r`, so nothing was built or queued.
+**Night.** 2026-11-12: no queued work ran (default queue on code 720b3ab, exhausted or blocked; 86 GB free, need 100). Inbox: nothing left to ask; pooled 7 nights unchanged (gain +0.037 [0.025, 0.05]). `scripts/missed_passes.py`: 1 night ran without new work (2026-11-12, idle, 0 behind main); not a finding.
+**Disk.** Night host 85 GB free now. Influx data 57G; VM disk 33 GB free of 98 (unchanged). Under the 100 GB bar. Nothing deleted by this pass.
+**Blocked.** Road step 5 waits on the owner's decision about `locked-101r` (C8, 0.31% short, cause unknown) and on the 100 GB bar. Backlog 4's Qwen3-14B arm needs a model download (owner).
+**Queue tonight.** Nothing new.
+**Minions.** Logs short, read directly. `scan_diff` before the push.
+
+Night 2026-11-12/13: no finding (idle, disk low). Incidents: disk low, nothing ran.
+Open ideas: 5 (BACKLOG.md, Open).
