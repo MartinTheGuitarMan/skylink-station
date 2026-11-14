@@ -242,9 +242,23 @@ def _model_mae(r: dict) -> dict:
 
 
 def c8(r: dict) -> dict:
-    diffs = {s: int(r["raw_points"].get(s, 0)) - (int(n) - int(r.get("overflow_dropped", {}).get(s, 0)))
+    """C8 as amended 2026-11-14: raw = emitted - overflow_dropped - in_flight, exactly, per stream. The in-flight
+    count is the buffer content logged at stop time; when a replay is attached (`r["replay"]`) it must equal the
+    logged counts (and the logged overflow drops) exactly, or the run is void. Runs from before the amendment carry
+    no `in_flight` and count as 0, which is right for runs that ended with the link up."""
+    held, drop = r.get("in_flight", {}), r.get("overflow_dropped", {})
+    diffs = {s: int(r["raw_points"].get(s, 0)) - (int(n) - int(drop.get(s, 0)) - int(held.get(s, 0)))
              for s, n in r["emitted"].items()}
-    return {"run": r["run"], "diffs": diffs, "holds": all(d == 0 for d in diffs.values())}
+    rep = r.get("replay")
+    replay_diffs = {}
+    if rep is not None:
+        for s in r["emitted"]:
+            for key, logged in (("in_flight", held), ("overflow_dropped", drop)):
+                d = int(logged.get(s, 0)) - int(rep.get(key, {}).get(s, 0))
+                if d:
+                    replay_diffs[f"{s}.{key}"] = d
+    return {"run": r["run"], "diffs": diffs, "in_flight": {s: int(held.get(s, 0)) for s in r["emitted"]},
+            "replay_diffs": replay_diffs, "holds": all(d == 0 for d in diffs.values()) and not replay_diffs}
 
 
 # ---- all ----------------------------------------------------------------------------------------------------

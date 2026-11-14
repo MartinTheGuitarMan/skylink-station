@@ -54,8 +54,16 @@ def collect_run(ix: Influx, run: str, warmup_days: float) -> dict:
   |> filter(fn: (r) => r._measurement == "sensor" and r.run == "{run}" and r._field == "value")
   |> group(columns: ["stream"]) |> count()'''
     raw = {r["stream"]: int(r["_value"]) for r in A._rows(ix.query(q))}
+    # C8 amended 2026-11-14: logged in-flight / overflow counts from the run's own summary; the offline replay always
+    # runs as the exact cross-check and stands in for a run that logged nothing (about 15 s)
+    from skylink.accounting import replay_from_config
+    rep = replay_from_config(cfg)
+    logged = "in_flight" in summ
     return {"run": run, "seed": seed, "days": days, "speed": _speed(run), "hash": summ.get("hash"), "emitted": summ.get("emitted", {}),
-            "overflow_dropped": summ.get("overflow_dropped", {}), "raw_points": raw, "warm_until": int(warmup_days * 86400),
+            "overflow_dropped": summ.get("overflow_dropped", rep["overflow_dropped"]),
+            "in_flight": summ.get("in_flight", rep["in_flight"]), "in_flight_source": "logged" if logged else "replay",
+            "replay": {"in_flight": rep["in_flight"], "overflow_dropped": rep["overflow_dropped"]},
+            "raw_points": raw, "warm_until": int(warmup_days * 86400),
             "hours": hours, "c3": c3, "c4": c4}
 
 

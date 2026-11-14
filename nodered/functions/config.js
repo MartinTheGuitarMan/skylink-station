@@ -9,7 +9,8 @@ const st = {
     rs: ((c.seed * 2654435761) ^ 0x9E3779B9) | 0,
     rb: ((c.seed * 40503) ^ 0x85EBCA6B) | 0,
     clock: 0, up: true, buffer: [], bufPts: 0,
-    n: { in: 0, live: 0, buffered: 0, backfilled: 0, dropped: 0, outages: 0 }
+    n: { in: 0, live: 0, buffered: 0, backfilled: 0, dropped: 0, outages: 0 },
+    dropped_by: {}                       // overflow drops per stream (points), for the C8 accounting
 };
 // Replay the Markov chain up to the resume point, so the outage schedule is identical after a restart.
 const resume = c.resume_s || 0;
