@@ -943,3 +943,11 @@ TLDR: Read last night and logged the fallback run `dev-s3-r2` (hash equal to `de
 
 Night 2026-11-07/08: no finding (fallback replicate, hash equal). Incidents: none.
 Open ideas: 5 (BACKLOG.md, Open).
+
+## Investigation 2026-11-14: the C8 gap in `locked-101r` is the buffer at the end of the run
+
+TLDR: Traced the 0.31 % raw-point gap of `locked-101r` to the last 1 870 s of the run, because seed 101's final outage is still open when the run ends and C8 has no term for points held in the buffer; read-only, nothing run, queued or dropped, and the cause is confirmed to the point on all five streams.
+**Evidence.** Missing points per stream are exactly 1 870 s of the stream's rate (temp 18 700, pressure 18 700, wind 37 400, vibration 187 000, solar 9 350; 271 150 in all). The link model replayed offline (tested twin of the gate) gives an outage that starts at event second 602 938 and has not ended at 604 800. The generator replayed offline gives exactly those counts for the batches from 602 930. Dev seeds 1-3 and locked seeds 102-105 all end with the link up; only 101 does not. Overflow is excluded (longest outage 1.19 M points of 3 M). The edge arm saw the full run.
+**Latent bug.** `replay.py` never writes `overflow_dropped` into `summary.json`, so C8 has always assumed zero overflow.
+**Not done.** The confirming InfluxDB queries need the VM (owner's OK). No amendment, no code change; the fix and the precondition list for a re-run are in `reports/c8-gap-locked-101r.md`. `locked-101r` stays void until the owner decides (reinstate under an amended C8, or void and re-run, which repeats the gap for seed 101).
+**Minions.** Journal read with the repo's own grep; analysis was scripts.
