@@ -19,6 +19,9 @@ Up: buffered batches are merged into chunks per stream, chunk order shuffled ins
 (late, out-of-order), released at 20 chunks/s each to InfluxDB and to the base arm. Live data
 passes immediately, so backfill interleaves with fresh data. Point accounting (C8):
 in = live + buffered; buffered = backfilled + dropped + still buffered.
+Stored raw points = emitted - dropped - still buffered at the run's end ("in flight"; C8 as amended 2026-11-14).
+`replay.py` reads `GET /state` at stop time and logs `in_flight` and `overflow_dropped` per stream in `summary.json`;
+`skylink.accounting` replays the same numbers offline from the link model, and the two must match exactly.
 
 ## Arms
 - **edge**: local tap, never affected by Skylink. Always on.
