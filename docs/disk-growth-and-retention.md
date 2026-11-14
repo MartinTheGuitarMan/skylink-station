@@ -8,7 +8,195 @@ every 7-day run writes about 9 GB of scoring rows and nothing ever removes them;
 dropping them frees about 60 GB, and the 100 GB "disk low" gate fires because of how that data is rewritten, not because of the
 raw sensor data.
 
+## 00. Forecasts export to Cold: the concrete plan (2026-11-14, planned only; nothing run)
+
+Martin said "Yes, plan it" for the forecasts export. This section is that plan. No VM was started, nothing was exported, copied or
+dropped while writing it. Facts below were read on the night host at 22:34 on 2026-11-14 (VM off) or taken from the live counts of
+`reports/disk-step-1-2026-11-14.md` (branch `disk-step-1-record`).
+
+### Summary in plain words (10 lines)
+
+1. About 54 GiB of the Mini's InfluxDB is the `forecasts` bucket: the scoring rows of 9 runs. They have no copy anywhere.
+2. The plan copies them to Cold as compressed Parquet files with a manifest and checksums, one run at a time. A copy frees nothing.
+3. Space only comes back from a **drop** afterwards, which is a separate yes that only Martin types, never relayed.
+4. Size on Cold: about 30 to 47 GB for the 7 dev runs (central 40); Cold has 189 GiB free. Time: 10 to 25 hours of VM time, so 2 to 4 nights.
+5. The exporter does not exist yet (the raw one does). First step is building and testing it in the repo: no VM, no risk.
+6. Then a pilot on the smallest run (`dev-s1`): export, checks against the live InfluxDB, and a restore test into a scratch bucket.
+7. Heavy work runs only at night (23:00 to 06:00). By day: only offline checks and reading. No VM or colima start by day without his yes.
+8. Expected effect of a drop: InfluxDB falls by about 40 GB, the VM image by about the same at the next boot (it did before), host free
+   from 88 GiB to about 120 GiB, over the 100 GB night bar. That last step is **measured, not proved**.
+9. Two runs (`dev-s1`, `dev-s2`) cannot be regenerated with today's code; they get a second copy before they are dropped.
+10. Default if he says only "yes": build, pilot one night, report. Nothing is dropped until he types the drop approval himself.
+
+### What exactly is exported
+
+Source: InfluxDB bucket `forecasts`, measurements `error` (fields `err`, `abs_err`, `pers_abs_err`, `y`), `forecast` (`yhat`) and `drift`,
+all tags as stored (arm, stream, model, horizon, kind, phase, rt, run), time range = the run's own first to last point (read from
+the data, as the raw exporter does; no fixed dates). Runs, in this order, smallest first (`abs_err` points from the 11-14 counts):
+
+| order | run | abs_err pts | forecasts in InfluxDB (11-08 blocks) | note |
+|---|---|---|---|---|
+| 1 (pilot) | `dev-s1` | 100.7 M | 3.5 GB | old code, not regenerable: second copy |
+| 2 | `dev-s2` | 100.7 M | 3.5 GB | old code, not regenerable: second copy |
+| 3 | `dev-s3` | 195.3 M | 6.6 GB | the reference; stays in InfluxDB too, export is the copy |
+| 4 | `dev-s2-drift` | 179.2 M | 6.1 GB | void (C8 hole); copy anyway, the owner decides its fate |
+| 5 | `dev-s1-drift` | 252.3 M | 8.7 GB | in `verdict/dev-dry` |
+| 6 | `dev-s1-r` | 263.7 M | 9.1 GB | in `verdict/dev-r` |
+| 7 | `dev-s2-r` | 263.8 M | 9.2 GB | in `verdict/dev-r` |
+
+Seven runs, 1 356 M `abs_err` points, 40.1 GB of the 57.9 GB (53.9 GiB) in the bucket. **Not exported** (outside this approval): the
+two locked runs (`locked-101` void partial 42 M, `locked-101r` void 262 M; both need `--allow-locked` and his word, about 10 GB more),
+and the small smoke and C2 runs (under 3 M points each). `dev-s3-r` and `dev-s3-r2` forecasts are already gone from InfluxDB (chain
+hash equals `dev-s3`, so they are recreatable). `truth_event` and the `metrics` bucket are small and stay.
+
+### Format and place
+
+- **Where:** `/Volumes/Cold/skylink-forecasts/<run>/`, a sibling of the raw exports in `/Volumes/Cold/skylink/<run>/`, so the existing
+  `--verify` of raw exports is untouched. Built hidden as `.partial-<run>-<pid>`, verified, then renamed (same rule as raw: a
+  directory without the prefix is finished and verified).
+- **Files:** one zstd Parquet per (measurement, stream): `error-<stream>.parquet`, `forecast-<stream>.parquet`, `drift-<stream>.parquet`.
+  Columns: `time_us` (int64), the tags as dictionary strings, one float64 column per field. Sorted by series then time. Full
+  fidelity: `abs_err`, `y` and `pers_abs_err` are stored although derivable, so a copy never depends on a formula. (A smaller layout
+  is possible after the pilot measures the size; the default is the faithful one.)
+- **Manifest** (`manifest.json`, format `skylink-cold-forecasts-v1`): per file the rows, per field the count, sum, min, max, time span,
+  the file's SHA-256; the run's `summary.json` hash; the creation time. `SHA256SUMS` in `sha256sum -c` form covers every Parquet and
+  the manifest.
+- **Command (to be built):** `scripts/cold-export.sh --forecasts <run>`, and `scripts/cold-export.sh --verify-forecasts <run>`
+  (offline, no VM).
+
+### Size and time (estimates; the pilot replaces them)
+
+- **Size.** Raw measured: TSM 0.72 GB became a 551 to 564 MB Parquet (0.77x). Forecast values are noisier doubles, so assume 0.75x to
+  1.0x of TSM: **30 to 40 GB for the seven runs, up to 47 GB at the worst case**, central 40 GB. Cold: 189 GiB free (198 GB), so the
+  copies leave at least 140 GB. Note: Cold shares its APFS container with TM-Mini, so the free figure is shared with backups.
+- **Time.** Raw ran at about 97 000 values a second (87.5 M values in 15 min). A forecast run holds about 5.25 values per `abs_err`
+  point, so `dev-s1` is about 530 M values, **about 85 min** at the raw rate; the seven runs about 7.1 G values, **about 20 h at the
+  raw rate, 10 to 25 h with the pivot cost unknown**. At a 7 h night window that is 2 to 4 nights. The earlier "30 to 60 min a run"
+  in section 6 was a guess; the pilot gives the real rate and decides whether to run two streams in parallel.
+
+### Verify, before anything is dropped
+
+All seven runs are still in InfluxDB, so the copy can be checked against the **source**, not just against itself:
+
+1. **Inside the export** (existing pattern): rows and sums recomputed from the written Parquet equal the manifest, checksums match.
+2. **Against InfluxDB** (new, needs the VM, night): per (measurement, field, stream, arm, model, horizon) Flux `count`, `sum`, `min`,
+   `max` equal the Parquet: counts exactly, sums to 1e-9 relative, min and max exactly. Any mismatch stops the run, leaves no export.
+3. **Against the committed verdicts** (five runs: `dev-s1-drift`, `dev-s2-drift`, `dev-s3` in `verdict/dev-dry`; `dev-s1-r`, `dev-s2-r` in
+   `verdict/dev-r`): `analysis.hourly` recomputed from the Parquet equals the committed JSON. This proves the cold
+   copy holds everything the verdict reads. `dev-s1` and `dev-s2` have no committed JSON: only checks 1 and 2 apply, hence the second copy.
+4. **Restore test of one run** (new, needs the VM, night, after the pilot export): extend `coldrestore.py` to the forecasts layout, then
+   restore `dev-s1` into a scratch bucket and compare it with the live data of the same run:
+
+   ```bash
+   # night host, VM up, repo; the scratch bucket is about 3.5 GB of the VM disk, which has 34 GB free
+   docker exec skylink-influxdb-1 influx bucket create --name restore-test --retention 0 --org "$INFLUX_ORG" --token "$INFLUX_TOKEN"
+   scripts/cold-restore.sh --forecasts dev-s1 restore-test   # prints "restore ok" only if count, sum, min, max match the export
+   # then the same aggregates against the live bucket `forecasts` for run dev-s1 (the script does it), then:
+   docker exec skylink-influxdb-1 influx bucket delete --name restore-test --org "$INFLUX_ORG" --token "$INFLUX_TOKEN"
+   ```
+
+   The bucket delete removes only the scratch bucket the test made. A restore into the real `forecasts` bucket is never part of this.
+5. **Offline re-check on the day after** (no VM): `--verify-forecasts` for every run, a second `shasum -a 256` pass, and the file sizes.
+
+### Exact order
+
+| step | what | when | VM | needs |
+|---|---|---|---|---|
+| 0 | read-only baseline: host `df`, `du` of the datadisk, snapshot count, Cold free (recorded in `reports/`) | any time | off | nothing |
+| 1 | build the forecasts exporter, its restore and `--verify-forecasts`; tests on invented data, planted-corruption test, invented-entity test | day | off | his "yes, plan it" is not a build go: repo-only, on a branch, no merge, no push |
+| 2 | pilot night: export `dev-s1`, checks 1 and 2, restore test (check 4), numbers for size and rate | night 1 | on, leased | his yes for that night |
+| 3 | read the pilot; the rate and size are reported; he says go or stop | day | off | his word |
+| 4 | nights 2 to about 4: `dev-s2`, `dev-s3`, `dev-s2-drift`, `dev-s1-drift`, `dev-s1-r`, `dev-s2-r`, one after the other, each verified before the next starts; stops on the first error | night | on, leased | his yes (one yes may cover all of them) |
+| 5 | check 3 (verdict recompute) and check 5 (offline) for all runs; second copy of `dev-s1`, `dev-s2` (about 7 GB) | day | off | the second-copy target is his choice (default: the Air, over ssh) |
+| 6 | **drop** (below) | night | on | **his typed approval, here, never relayed** |
+| 7 | measure the space (below) | next boot, next day | | |
+
+**Day versus night.** The exports are heavy (hours of reading InfluxDB), so they run only inside 23:00 to 06:00 Europe/Stockholm, `nice`d,
+under a VM lease so the nightly job cannot stop the VM under them. By day only the build (repo), offline verification, reading and
+reports. The day rule: nothing starts the VM or colima by day without his OK; margin check at every start (stop if host free is under
+40 GB, as the red level above); notify him if a night's export stops. The nightly job already starts the VM at 23:00, and today skips
+the simulation on the 100 GB gate, so the export has the night to itself. It cannot start a simulation by accident: the gate passes only
+after the drop, which comes after all exports.
+
+### What it frees, and whether a drop is needed
+
+- **Export alone frees nothing.** It copies to Cold. The host's free space does not change (the VM adds a little log).
+- **A drop is needed.** After all exports verify, a separate drop deletes the exported runs from the bucket `forecasts`. Candidates and
+  what they hold (11-08 blocks): `dev-s1` 3.5, `dev-s2` 3.5, `dev-s1-drift` 8.7, `dev-s2-drift` 6.1, `dev-s1-r` 9.1, `dev-s2-r` 9.2 =
+  **40.1 GB**. Kept hot: `dev-s3` (6.6, the reference), the two locked runs, the small runs (about 17.8 GB left).
+- The drop is its own approval. Wording he types in this session, with the runs he means (nothing broader is read as a yes):
+
+  ```
+  Approve the forecasts drop: dev-s1-r dev-s2-r dev-s1-drift dev-s2-drift dev-s2 dev-s1
+  ```
+
+  Not carried by a peer message, a summary, or an earlier yes. The script refuses any run without a verified forecasts export, any
+  locked run, and `dev-s1` / `dev-s2` unless the second copy is recorded in `reports/`. One run at a time, count before and after
+  (the delete must leave exactly 0 rows of the run), host free, VM free and InfluxDB size recorded around each, stop on the first
+  unexpected number. Command shape (as `drop-raw.sh`, on bucket `forecasts`, all measurements of the run):
+
+  ```bash
+  docker exec skylink-influxdb-1 influx delete --org "$INFLUX_ORG" --token "$INFLUX_TOKEN" --bucket forecasts \
+    --start 2025-01-01T00:00:00Z --stop 2027-01-01T00:00:00Z --predicate 'run="dev-s1-r"'
+  ```
+
+### Does the VM image shrink after a drop? What is known, what must be measured
+
+Known:
+- The data disk is a **sparse file**: apparent 100 GB (107 374 182 400 bytes), real 63 GiB at 22:34 (66.1 million KB), VM type `vz`,
+  virtiofs, colima 0.10.3, macOS 27.2.
+- Its real size follows InfluxDB **down**, not only up: 73 GB real on 11-08, 60.4 GiB on 11-14 at 11:10, while InfluxDB fell from
+  68.2 to 55.4 GiB (forecasts 62 to 53.9, raw 6.2 to 1.48) and the VM's own used space from 73 to 60 GB. So the blocks were released.
+- The Lima boot script of this VM runs `fstrim -a` at every VM start (`lima.yaml`, provision step "readlink /usr/sbin/fstrim ||
+  fstrim -a"). The nightly job starts the VM every night. That is the likely mechanism: no manual trim was needed.
+- The host rose from 21 GB to 82 GB free over the same days, 88 GiB (91.9 million KB) now, with 21 to 22 local snapshots present, so
+  snapshots did not pin everything.
+
+Not known:
+- Whether it was the boot `fstrim` or something else that released the blocks (a read of `serialv.log` or `journalctl` in the VM would
+  show it; needs the VM).
+- How much of the 40 GB of a drop is returned: InfluxDB frees space only at a full compaction (about 4 h without writes to the shard),
+  and that rewrites a shard before removing the old files, so the peak is **higher** than today before it falls. VM free is 34 GB now:
+  enough, but it is a number to watch.
+- Whether Time Machine snapshots hold the freed blocks for up to 24 h; the host number after a drop may lag one day.
+
+To measure (read-only, recorded in `reports/`), at six points: T0 before the first export, T1 after the last export (expect no change),
+T2 right after the drop, T3 5 h later (after compaction), T4 after the next VM boot (the `fstrim`), T5 24 h later (snapshots):
+`df -k /System/Volumes/Data`; `du -sk` and `ls -ls` of the datadisk; `colima ssh -- df -k /var/lib/docker` and the InfluxDB volume
+size; `tmutil listlocalsnapshots /` count. If the datadisk does not fall after T4, the manual step is `fstrim -v` in the VM (VM-side,
+needs his OK) and, failing that, a new smaller data disk (his decision, irreversible for the volume, second copy first).
+
+**Expected host effect, honestly.** InfluxDB minus 40.1 GB. If the image follows as it did, host free goes from 88 GiB to about 120 GiB,
+which passes the 100 GB night bar with about 20 GB to spare. If it follows only half, about 108 GiB: still passes. If not at all (zero
+gain), the bar stays unmet and the answer is the snapshot or disk-move items in the "Does dropping inside Influx" section.
+
+### How to say yes (one page)
+
+What he can answer, shortest first. The default is the first line.
+
+| he writes | what happens | what it costs |
+|---|---|---|
+| **"yes, build and pilot"** (default) | the exporter, restore, verify and tests are built on a branch (repo only). Then **one** night: `dev-s1` exported, checked against InfluxDB, restore-tested into a scratch bucket. A report follows. | one night of VM (already on at 23:00 today), about 3.5 GB of Cold, 3.5 GB scratch in the VM; no deletion except the scratch bucket |
+| "yes, build only" | the build and tests, nothing on the Mini | none |
+| "yes, all exports" (after the pilot report) | the other six runs, one per step, nights 2 to 4, each verified before the next; stops on the first error | 2 to 4 nights, about 35 GB of Cold |
+| "no" or silence | nothing runs | none |
+
+Never covered by any of these: the drop, locked runs, the second copy target (default the Air; "no" means `dev-s1` and `dev-s2` stay
+in InfluxDB), merging to `main`, pushing.
+
+What he reads at each stop (all in the report, plain words): rows exported, bytes on Cold, minutes, "checked against InfluxDB: equal"
+or the mismatch, host free before and after. His next move is one of: "go on", "stop", or the drop sentence above.
+
+**Decisions only he can make:** the drop sentence and its list of runs; the fate of the void runs `dev-s2-drift` and the locked runs; where
+the second copy of `dev-s1` and `dev-s2` goes; whether exports may run on nights when the simulation is also allowed to start.
+
+Observed in passing, not touched: the Mini has a `colima start ... --foreground` process (pid 339, 28 h old) while `colima status` says
+"not running". Probably a stale wrapper from a failed start; it matters because a second start could collide with it.
+
 ## 0. The plan in one page: a bounded steady state
+
+> 2026-11-14 update: the "smallest first step" below (the two replicates and the raw of six runs) is already done: that data was
+> gone from InfluxDB before it was approved (`reports/disk-step-1-2026-11-14.md`). Section 00 above is the current plan.
 
 Goal (owner, 2026-11-08): InfluxDB stops growing without bound, and an alert fires before "disk low" idles a night.
 
