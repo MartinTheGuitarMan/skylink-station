@@ -12,11 +12,11 @@ written off with a reason (stop rule, `docs/success-criteria.md`). New ideas go 
    the locked runs; default in road step 5 (reported claim outside the verdict rule).
 3. **Night host disk: where do 70-90 GB a night go?** Time Machine local snapshots holding the rewritten blocks of the VM's sparse disk is
    the leading explanation, not proved (2026-11-01: 101 to 35 GB in a day with no simulation, 19 snapshots; the VM data disk holds about 92 GB on the host and the VM uses about 59). The owner's call how to change it (it is outside this repo).
-4. **Knowledge or model?** O2 run 2026-11-05 on gemma-4-e4b: physics text in the hint +0.011 (not shown; helps temp and pressure, hurts wind and vibration). Left: Qwen3-14B arm (the model is gone from the day host; a download needs the owner), and the 200 escalation cases. Default: write off after the owner's answer or two passes.
-5. **Teacher loop.** After 5+ inbox nights: Claude's reviewed answers (`examples.jsonl` on the night host) as the 4B edge model's
+4. **Teacher loop.** After 5+ inbox nights: Claude's reviewed answers (`examples.jsonl` on the night host) as the 4B edge model's
    worked examples; does its accuracy on the residue rise night by night? Pre-register first.
 
 ## Closed (done)
+- **Knowledge or model?** (2026-11-14): O2 on both models: physics text in the hint, e4b +0.011, Qwen3-14B -0.011, neither near the +0.03 bar. Written off with that reason; the 200-escalation-case check was not run, because no arm gained (owner may reopen).
 - **ARF cost (H8, RQ5)** (2026-11-02): 10-28x lin_lag at 0.7-1.9 ms per step; wins on vibration, loses on wind (`reports/arf-cost-2026-11-02.md`).
 - **Night fallback** (2026-10-29): `nightly.sh` runs `config/default-queue.txt` (dev seeds) when nothing queued ran, logs the commit
   in `runs/night-log.tsv`; the pass lists missed passes with `scripts/missed_passes.py`. See `docs/night-fallback.md`.

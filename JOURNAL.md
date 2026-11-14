@@ -1010,3 +1010,17 @@ TLDR: Recorded the owner's decisions of 2026-11-13, because the daily pass was w
 - **C8.** Owner (Martin, 2026-11-13): "Void." `locked-101r` (seed 101, 7 d, code 13417a1) does not count towards the locked verdict. Whether seed 101 is run again, and when, is not decided; the cause of the gap stays open, and the disk bar (100 GB) still applies. Do not queue another locked run until the cause is understood or the owner says otherwise.
 - **Backlog 4.** Owner: "Go." `lms get qwen/qwen3-14b --mlx` started on the day host (the Air) at 18:5x; 8.32 GB, about 14 minutes. The model is not loaded and no run uses it yet; the Qwen3-14B arm runs in a night window, nice'd, through the minions as before.
 - **Disk plan.** The retention plan (`docs/disk-growth-and-retention.md`, branch `influx-retention-plan`, commit b5920c4 and two more) awaits the owner's choice of first step. Nothing exported, dropped or restored.
+
+## Pass 2026-11-14: idle night, disk low; O2 Qwen3-14B arm run, backlog 4 written off
+
+TLDR: Read last night and found it idle (85 GB free at 23:00, need 100), then ran the Qwen3-14B arm of O2 on the day host because the owner approved the download and it was the only open step; the physics text did not help (-0.011), so backlog 4 is written off.
+**Night.** 2026-11-13: no queued work ran (default queue on code c304ab4, exhausted or blocked; 85 GB free, need 100). Inbox: nothing left to ask; pooled 7 nights unchanged (gain +0.037 [0.025, 0.05]). `scripts/missed_passes.py`: 1 night ran without new work (2026-11-13, idle); not a finding.
+**Disk.** Night host 84 GB free now. Influx data 57G; VM disk 33 GB free of 98 (unchanged). Under the 100 GB bar. Nothing deleted by this pass.
+**O2, Qwen3-14B** (`runs/agent/o2-q14`, as registered 2026-11-05; 300 cases, 3 worked examples per class, with `docs/station-knowledge.md`; day host, on power, nice'd, 816 s, one model loaded, unloaded after). Why: backlog 4's last arm. Result: macro-F1 0.786 vs 0.797 without (`five-q14-t3`), difference -0.011, paired bootstrap CI [-0.055, +0.034] (2000 resamples, same ids and truth); invalid 0. Not shown (bar +0.03). Correct answers without/with: temp 65/68 of 72, pressure 30/31 of 33, wind 42/37 of 54, vibration 69/65 of 88, solar 35/37 of 53.
+**Read honestly.** Two models, one run each, no gain; H15 (both gain) is wrong. The "gap to Claude closes" check on the 200 escalation cases was not run: no arm gained on the 300 cases, so it would not have changed the reading. Run-to-run noise was not measured.
+**Decision.** Backlog 4 closed as written off with that reason; recipe updated. Open ideas fall from 5 to 4.
+**Queue tonight.** Nothing new: under 100 GB a simulation would not start. Locked runs stay stopped (owner, 2026-11-13: locked-101r void, cause open).
+**Minions.** Logs short, read directly. `scan_diff` before the push.
+
+Night 2026-11-13/14: no finding (idle, disk low). Incidents: disk low, nothing ran. Day work: O2 Qwen3-14B not shown.
+Open ideas: 4 (BACKLOG.md, Open).
