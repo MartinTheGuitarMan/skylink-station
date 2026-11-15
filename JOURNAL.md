@@ -1039,3 +1039,15 @@ TLDR: Amended C8 on the owner's word ("Yes, amend C8") so that points still in t
 **Changed.** `docs/success-criteria.md` (dated amendment; thresholds, scores, hypotheses and seeds unchanged); `src/skylink/accounting.py` (buffer replay and expected-stored); `verdict.c8` (raw = emitted − overflow drops − in flight, replay must match the logged counts exactly); Node-RED `config.js`, `gate.js`, `state.js` (per-stream drop counters, per-stream buffer content on `GET /state`; `flows.json` rebuilt); `replay.py` writes `in_flight`, `overflow_dropped` and `link_state` into `summary.json` at stop (it never wrote `overflow_dropped` before); `scripts/verdict.py collect` stores both the logged counts and the replay. `coldexport.expected_counts` is not touched (the retention session's file); it should call `accounting.expected_stored` when their branch lands.
 **Tests.** 161 pass. New: a run ending mid-outage passes with the exact in-flight count; a point lost (or added) fails; a logged count off by one against the replay fails; a run ending with the link up has in-flight 0; the replay equals the Node-RED gate (with and without overflow) and `/state`; `locked-101r` reproduced from the link model (271 150 points, per-stream counts exact) and from the generators.
 **Not done.** No VM, no run, no queue, no locked data touched. The Node-RED change is not deployed to the night host (it needs `mini-sync.sh` and the owner's go before the next locked run).
+
+## Pass 2026-11-15: idle night, disk low; nothing open on the road
+
+TLDR: Read last night and found it idle (87 GB free at 23:00, need 100), because the night host's disk is still under the simulation bar; the road has no open step without the owner (locked runs wait on the disk bar and his go), so nothing was built or queued.
+**Night.** 2026-11-14: no queued work ran (default queue on code a5a60f6, exhausted or blocked). Inbox: nothing left to ask; pooled 7 nights unchanged (gain +0.037 [0.025, 0.05]). `scripts/missed_passes.py`: 6 nights since 2026-11-08 ran without new work, the last one 2026-11-14 (idle, 4 behind main); not a finding.
+**Disk.** Night host 46 GB free now (87 at 23:00). Influx data 57G; VM disk 33 GB free of 98 (unchanged). Nothing deleted by this pass; export and drop of finished dev runs is the owner's call.
+**Blocked.** Road step 5 (locked runs, seed 101 re-run after the C8 amendment) waits on 100 GB free and the owner's go; the amended Node-RED files are not deployed to the night host yet (`mini-sync.sh`, owner's go). The disk plan still awaits his choice of first step.
+**Queue tonight.** Nothing new; under 100 GB a simulation would not start.
+**Minions.** Logs short, read directly. `scan_diff` before the push.
+
+Night 2026-11-14/15: no finding (idle, disk low). Incidents: disk low, nothing ran.
+Open ideas: 4 (BACKLOG.md, Open).
