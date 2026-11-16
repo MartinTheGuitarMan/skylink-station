@@ -951,3 +951,15 @@ TLDR: Traced the 0.31 % raw-point gap of `locked-101r` to the last 1 870 s of th
 **Latent bug.** `replay.py` never writes `overflow_dropped` into `summary.json`, so C8 has always assumed zero overflow.
 **Not done.** The confirming InfluxDB queries need the VM (owner's OK). No amendment, no code change; the fix and the precondition list for a re-run are in `reports/c8-gap-locked-101r.md`. `locked-101r` stays void until the owner decides (reinstate under an amended C8, or void and re-run, which repeats the gap for seed 101).
 **Minions.** Journal read with the repo's own grep; analysis was scripts.
+
+## Pass 2026-11-16: seven idle nights, nothing open on the road
+
+TLDR: Read the nights 2026-11-09 to 2026-11-15 and found them idle, because the night host was under 100 GB free at 23:00 (62 GB on 11-15); every open road step needs the owner, so nothing was built or queued.
+**Night.** 2026-11-15: no queued work ran (code a7e00b5), fallback list used up. `scripts/missed_passes.py`: 7 nights ran without new work (2026-11-08, 09, 11, 12, 13, 14, 15, all idle; the last 0 behind main); not findings, no fallback run counted. Inbox: nothing left to ask; pooled 7 nights unchanged (gain +0.037 [0.025, 0.05]).
+**Disk.** Night host 58 GB free now (62 at 23:00). Influx data 57G; VM disk 33 GB free of 98 (`vm disk at end`). Under the 100 GB bar, so a simulation would not start. Nothing deleted by this pass. Export and drop of finished dev runs (`dev-s3-r`, `dev-s3-r2`) is the owner's call.
+**Blocked.** Road step 5 (locked runs, `locked-101r` void/reinstate decision after the C8 gap report of 2026-11-14) and backlog 4's Qwen3-14B arm (model download) wait on the owner.
+**Queue tonight.** Nothing new; under 100 GB a simulation would not start.
+**Minions.** Logs short, read directly. `scan_diff` before the push.
+
+Night 2026-11-15/16: no finding (idle, disk low). Incidents: disk low, nothing ran.
+Open ideas: 5 (BACKLOG.md, Open).
