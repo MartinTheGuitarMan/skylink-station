@@ -975,3 +975,15 @@ TLDR: Read the night 2026-11-16 and found it idle, because the night host was at
 
 Night 2026-11-16/17: no finding (idle, disk low). Incidents: disk low, nothing ran.
 Open ideas: 5 (BACKLOG.md, Open).
+
+## Pass 2026-11-18: idle again, nothing open on the road
+
+TLDR: Read the night 2026-11-17 and found it idle, because the night host was at 89 GB free at 23:00 (under the 100 GB bar); every open road step needs the owner, so nothing was built or queued.
+**Night.** 2026-11-17: no queued work ran (code a7e00b5), fallback list used up. Inbox: nothing left to ask; pooled 7 nights unchanged (gain +0.037 [0.025, 0.05]). `scripts/missed_passes.py`: the nights since the last logged one ran without new work; not findings.
+**Disk.** Night host 64 GB free now (89 at 23:00, 87 at end). Influx data 57G; VM disk 33 GB free of 98 (`vm disk at end`). Under the bar, so a simulation would not start. Nothing deleted by this pass.
+**Blocked.** Road step 5 (`locked-101r` void/reinstate decision after the C8 gap report, 100 GB free, VM check) and backlog 4's Qwen3-14B arm (model download) wait on the owner.
+**Queue tonight.** Nothing new.
+**Minions.** Logs short, read directly.
+
+Night 2026-11-17/18: no finding (idle, disk low). Incidents: disk low, nothing ran.
+Open ideas: 5 (BACKLOG.md, Open).
