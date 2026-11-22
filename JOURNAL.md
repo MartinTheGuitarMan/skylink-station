@@ -1139,3 +1139,10 @@ Open ideas: 5 (BACKLOG.md, Open).
 ## Amendment 2026-11-22: finish line, plateau stop in numbers, locked-101r reinstated
 
 TLDR: Replaced the stop rule ("no findings and no idea left open", which new ideas kept resetting) with a finish line, because the experiment could never end; it now ends when the locked verdict is written and a pass shows no metric improvement by fixed numeric thresholds, with a hard date of 2026-12-06, and `locked-101r` is reinstated under the 2026-11-14 C8 wording instead of re-run. Owner: "Yes to both, merge it". No criterion threshold, verdict rule or hypothesis changed; see `docs/success-criteria.md`, Amendments.
+
+## Locked run 2026-11-22: `locked-102` finished (seed 102, code a7e00b5)
+
+TLDR: Ran the locked seed 102 for 7 simulated days on the Mini in the daytime (started 13:57, finished 17:44, 3 h 47 min), because the owner approved it ("Yes, start 102") once host disk was above the 100 GB bar; it finished clean and was not scored or looked at.
+**Run.** `config/scenario-default.toml`, seed 102, `--speed 60`, all five streams, block 10080 of 10080, stream hash `88e32d7c...b361c`. Emitted: temp 6 036 706, pressure 6 035 817, wind 12 064 415, vibration 60 258 673, solar 3 019 002. Link: 39 outages, 11 745 439 points buffered and all 11 745 439 backfilled, dropped 0, **in flight at stop 0** (the link was up at the end, so seed 102 does not repeat the seed-101 end-of-run outage). VM stopped by the run script at 17:44:29.
+**Not done.** No score, collect or C8 stored-count check yet (the `locked` collect is a later step). Raw points stay in InfluxDB until the locked verdict (retention rule).
+**Disk.** Host free 108 GB at the start, 15 GB at the end (the run's data plus Time Machine local snapshots holding rewritten blocks); no locked run fits again until space is made. Next locked runs 103-105 and the C7 replicate `locked-101b` need at least 100 GB free at 23:00.
