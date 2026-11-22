@@ -1051,3 +1051,91 @@ TLDR: Read last night and found it idle (87 GB free at 23:00, need 100), because
 
 Night 2026-11-14/15: no finding (idle, disk low). Incidents: disk low, nothing ran.
 Open ideas: 4 (BACKLOG.md, Open).
+
+## Pass 2026-11-16: seven idle nights, nothing open on the road
+
+TLDR: Read the nights 2026-11-09 to 2026-11-15 and found them idle, because the night host was under 100 GB free at 23:00 (62 GB on 11-15); every open road step needs the owner, so nothing was built or queued.
+**Night.** 2026-11-15: no queued work ran (code a7e00b5), fallback list used up. `scripts/missed_passes.py`: 7 nights ran without new work (2026-11-08, 09, 11, 12, 13, 14, 15, all idle; the last 0 behind main); not findings, no fallback run counted. Inbox: nothing left to ask; pooled 7 nights unchanged (gain +0.037 [0.025, 0.05]).
+**Disk.** Night host 58 GB free now (62 at 23:00). Influx data 57G; VM disk 33 GB free of 98 (`vm disk at end`). Under the 100 GB bar, so a simulation would not start. Nothing deleted by this pass. Export and drop of finished dev runs (`dev-s3-r`, `dev-s3-r2`) is the owner's call.
+**Blocked.** Road step 5 (locked runs, `locked-101r` void/reinstate decision after the C8 gap report of 2026-11-14) and backlog 4's Qwen3-14B arm (model download) wait on the owner.
+**Queue tonight.** Nothing new; under 100 GB a simulation would not start.
+**Minions.** Logs short, read directly. `scan_diff` before the push.
+
+Night 2026-11-15/16: no finding (idle, disk low). Incidents: disk low, nothing ran.
+Open ideas: 5 (BACKLOG.md, Open).
+
+## Pass 2026-11-17: one more idle night, nothing open on the road
+
+TLDR: Read the night 2026-11-16 and found it idle, because the night host was at 91 GB free at 23:00 (under the 100 GB bar); every open road step needs the owner, so nothing was built or queued.
+**Night.** 2026-11-16: no queued work ran (code a7e00b5), fallback list used up. `scripts/missed_passes.py`: 1 night ran without new work (2026-11-16, idle, 0 behind main); not a finding. Inbox: nothing left to ask; pooled 7 nights unchanged (gain +0.037 [0.025, 0.05]).
+**Disk.** Night host 89 GB free now (91 at 23:00). Influx data 57G; VM disk 33 GB free of 98. About 11 GB short of the bar. Nothing deleted by this pass.
+**Blocked.** Road step 5 (`locked-101r` void/reinstate decision, 100 GB free, VM check) and backlog 4's Qwen3-14B arm (model download) wait on the owner.
+**Queue tonight.** Nothing new.
+**Minions.** Logs short, read directly.
+
+Night 2026-11-16/17: no finding (idle, disk low). Incidents: disk low, nothing ran.
+Open ideas: 5 (BACKLOG.md, Open).
+
+## Pass 2026-11-18: idle again, nothing open on the road
+
+TLDR: Read the night 2026-11-17 and found it idle, because the night host was at 89 GB free at 23:00 (under the 100 GB bar); every open road step needs the owner, so nothing was built or queued.
+**Night.** 2026-11-17: no queued work ran (code a7e00b5), fallback list used up. Inbox: nothing left to ask; pooled 7 nights unchanged (gain +0.037 [0.025, 0.05]). `scripts/missed_passes.py`: the nights since the last logged one ran without new work; not findings.
+**Disk.** Night host 64 GB free now (89 at 23:00, 87 at end). Influx data 57G; VM disk 33 GB free of 98 (`vm disk at end`). Under the bar, so a simulation would not start. Nothing deleted by this pass.
+**Blocked.** Road step 5 (`locked-101r` void/reinstate decision after the C8 gap report, 100 GB free, VM check) and backlog 4's Qwen3-14B arm (model download) wait on the owner.
+**Queue tonight.** Nothing new.
+**Minions.** Logs short, read directly.
+
+Night 2026-11-17/18: no finding (idle, disk low). Incidents: disk low, nothing ran.
+Open ideas: 5 (BACKLOG.md, Open).
+
+## Pass 2026-11-19: idle again, nothing open on the road
+
+TLDR: Read the night 2026-11-18 and found it idle, because the night host was at 66 GB free at 23:00 (under the 100 GB bar); every open road step needs the owner, so nothing was built; the push brings the night host up to date with the forecasts cold-export code.
+**Night.** 2026-11-18: no queued work ran (code a7e00b5), fallback list used up. `scripts/missed_passes.py`: 1 night ran without new work (2026-11-18, idle, 0 behind main); not a finding. Inbox: no unanswered questions; pooled 7 nights unchanged (gain +0.037 [0.025, 0.05]).
+**Disk.** Night host 66 GB free now. Influx data 56G; VM disk 34 GB free of 98 (`vm disk at end`). Under the bar, so a simulation would not start. Nothing deleted by this pass.
+**Blocked.** Road step 5 (`locked-101r` void/reinstate decision after the C8 gap report, 100 GB free, VM check) and backlog 4's Qwen3-14B arm (model download) wait on the owner.
+**Queue tonight.** Nothing new.
+**Minions.** Logs short, read directly. `scan_diff` before the push.
+
+Night 2026-11-18/19: no finding (idle, disk low). Incidents: disk low, nothing ran.
+Open ideas: 5 (BACKLOG.md, Open).
+
+## Pass 2026-11-20: idle again, nothing open on the road
+
+TLDR: Read the night 2026-11-19 and found it idle, because the night host was at 87 GB free at 23:00 (under the 100 GB bar); every open road step needs the owner, so nothing was built or queued.
+**Night.** 2026-11-19: no queued work ran (code a7e00b5, 4 commits behind main, journal only), fallback list used up. `scripts/missed_passes.py`: 1 night ran without new work (2026-11-19, idle); not a finding. Inbox: no unanswered questions; pooled 7 nights unchanged (gain +0.037 [0.025, 0.05]).
+**Disk.** Night host 87 GB free now. Influx data 56G; VM disk 34 GB free of 98 (`vm disk at end`). Under the bar, so a simulation would not start. Nothing deleted by this pass.
+**Blocked.** Road step 5 (`locked-101r` void/reinstate decision after the C8 gap report, 100 GB free, VM check) and backlog 4's Qwen3-14B arm (model download) wait on the owner.
+**Queue tonight.** Nothing new.
+**Minions.** Logs short, read directly.
+
+Night 2026-11-19/20: no finding (idle, disk low). Incidents: disk low, nothing ran.
+Open ideas: 5 (BACKLOG.md, Open).
+
+## Pass 2026-11-21: idle again, nothing open on the road
+
+TLDR: Read the night 2026-11-20 and found it idle, because the night host was at 89 GB free at 23:00 (under the 100 GB bar); every open road step needs the owner, so nothing was built or queued.
+**Night.** 2026-11-20: no queued work ran (code a7e00b5), fallback list used up. `scripts/missed_passes.py`: 1 night ran without new work (2026-11-20, idle, 0 behind main); not a finding. Inbox: no unanswered questions; pooled 7 nights unchanged (gain +0.037 [0.025, 0.05]).
+**Disk.** Night host 92 GB free now (89 at 23:00). Influx data 56G; VM disk 34 GB free of 98 (`vm disk at end`). About 8 GB short of the bar. Nothing deleted by this pass.
+**Blocked.** Road step 5 (`locked-101r` void/reinstate decision after the C8 gap report, 100 GB free, VM check) and backlog 4's Qwen3-14B arm (model download) wait on the owner.
+**Queue tonight.** Nothing new.
+**Minions.** Logs short, read directly.
+
+Night 2026-11-20/21: no finding (idle, disk low). Incidents: disk low, nothing ran.
+Open ideas: 5 (BACKLOG.md, Open).
+
+## Pass 2026-11-22: idle again, nothing open on the road
+
+TLDR: Read the night 2026-11-21 and found it idle, because the night host was at 88 GB free at 23:00 (under the 100 GB bar); every open road step needs the owner, so nothing was built or queued.
+**Night.** 2026-11-21: no queued work ran (code a7e00b5), fallback list used up. `scripts/missed_passes.py`: 1 night ran without new work (2026-11-21, idle, 0 behind main); not a finding. Inbox: nothing left to ask; pooled 7 nights unchanged (gain +0.037 [0.025, 0.05]).
+**Disk.** Night host 87 GB free now (88 at 23:00). Influx data 56G; VM disk 34 GB free of 98 (`vm disk at end`). About 13 GB short of the bar. Nothing deleted by this pass.
+**Blocked.** Road step 5 (`locked-101r` void/reinstate decision after the C8 gap report, 100 GB free, VM check) and backlog 4's Qwen3-14B arm (model download) wait on the owner.
+**Queue tonight.** Nothing new.
+**Minions.** Logs short, read directly.
+
+Night 2026-11-21/22: no finding (idle, disk low). Incidents: disk low, nothing ran.
+Open ideas: 5 (BACKLOG.md, Open).
+
+## Amendment 2026-11-22: finish line, plateau stop in numbers, locked-101r reinstated
+
+TLDR: Replaced the stop rule ("no findings and no idea left open", which new ideas kept resetting) with a finish line, because the experiment could never end; it now ends when the locked verdict is written and a pass shows no metric improvement by fixed numeric thresholds, with a hard date of 2026-12-06, and `locked-101r` is reinstated under the 2026-11-14 C8 wording instead of re-run. Owner: "Yes to both, merge it". No criterion threshold, verdict rule or hypothesis changed; see `docs/success-criteria.md`, Amendments.
