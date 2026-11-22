@@ -15,6 +15,14 @@ written off with a reason (stop rule, `docs/success-criteria.md`). New ideas go 
 4. **Teacher loop.** After 5+ inbox nights: Claude's reviewed answers (`examples.jsonl` on the night host) as the 4B edge model's
    worked examples; does its accuracy on the residue rise night by night? Pre-register first.
 5. **Foundation forecasting models as a zero-shot arm** (added 2026-11-22, owner: "add both to the backlog"; post-verdict only, so it does not touch the locked runs or the finish line). Two open-weights time-series foundation models, probabilistic, run locally: Timestral (Mistral, https://github.com/mistralai/timestral; sizes 5M, 28M, 123M, 209M, the largest 837 MB; modified MIT) and t0 (The Forecasting Company, https://github.com/theforecastingcompany/tfc-t0; MLX runtime for Apple silicon). Claims are theirs, not checked. Plan after the locked verdict: a dev-seed-only comparison of Timestral 28M and t0 against persistence and River, scored as C1 skill (+0.10 bar, CI excluding 0) and against the C2 edge budget (0.5 core, 512 MB RSS: the 209M size will not fit). Criteria fixed before any run; nothing downloaded until then. Counts under the finish line as a next-experiment idea: it resets nothing.
+   *Hypotheses, written 2026-11-22 before any run (guesses; direction matters more than size):*
+   - **F1** River already needs no training, so the fair comparison is a pretrained model against River, not against a trained model.
+   - **F2** On temperature and pressure at long horizons (>= 600 s) a pretrained model matches River within 5 % MAE and may beat it.
+   - **F3** At short horizons (<= 10 s) persistence is within 3 % of every model, pretrained ones included; none beats it by 5 %.
+   - **F4** Vibration: no pretrained model beats persistence by 5 % at any horizon (as H1).
+   - **F5** After a regime change or sensor drift the pretrained model recovers slower than River (River adapts online, a frozen model does not): the C4 test shows a >= 15 % MAE gap in River's favour in the hour after.
+   - **F6** Cost: only the smallest sizes (5M, 28M) fit the C2 budget (0.5 core, 512 MB RSS), and only by forecasting in batches, not every second.
+   - **F7** Net reading: a pretrained model is a useful starting point on a new sensor with no history, not a replacement for River. Decision after the Skylink verdict, owner: "Let SkyLink finish and then we decide."
 
 ## Closed (done)
 - **Knowledge or model?** (2026-11-14): O2 on both models: physics text in the hint, e4b +0.011, Qwen3-14B -0.011, neither near the +0.03 bar. Written off with that reason; the 200-escalation-case check was not run, because no arm gained (owner may reopen).
