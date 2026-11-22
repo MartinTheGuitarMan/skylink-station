@@ -223,3 +223,11 @@ After every outage cycle, points stored in the InfluxDB raw bucket = points the 
   "Knowledge helps" for a model if three-class macro-F1 rises by >= **+0.03** with the paired bootstrap CI excluding 0. "The gap to
   Claude closes" if a model reaches >= **0.90** on the 200 escalation cases (Claude 0.935 there), which would mean the edge needs to
   escalate less. *H15 (guess):* both gain; the 4B model gains more; the gain is on temp and pressure and on vibration.
+
+- 2026-11-22, owner: **finish line replaces the stop rule** (section "Road to the verdict", step 6). TLDR: the old rule ("no findings and no idea left open") could never be met because every new idea reset it, so the experiment never ended; the owner wants it to stop when metrics stop improving.
+  1. **Done = the locked verdict is written** (`reports/verdict.md`, seeds 101-105 scored). A "not shown" is a result.
+  2. **Plateau stop:** after the verdict, a further pass is only worth running if the previous one improved a metric. The experiment stops when a pass shows **no improvement in the metrics** (no pre-registered criterion moved, no reported claim moved by more than its own threshold). One such pass, not three.
+  3. **Hard date:** if the locked runs are not all in by **2026-12-06**, the verdict is written on the locked seeds that are scored, with the wider confidence interval stated. No seed is re-run for a better number.
+  4. **Ideas no longer reset anything.** `Open ideas: N` stays in the journal for information; new ideas go to a "next experiment" list in the final report.
+  5. **C8 on seed 101** (see `reports/c8-gap-locked-101r.md`): the run ended inside an open outage, so stored = emitted - overflow-dropped - buffered at end. Under this amendment C8 uses that formula; `locked-101r` is reinstated, not re-run (a re-run repeats the same end by seed). Needs the owner's separate approval before it is applied. No threshold changes.
+  No criterion threshold, verdict rule or hypothesis changes.
