@@ -1035,3 +1035,15 @@ TLDR: Read the night 2026-11-21 and found it idle, because the night host was at
 
 Night 2026-11-21/22: no finding (idle, disk low). Incidents: disk low, nothing ran.
 Open ideas: 5 (BACKLOG.md, Open).
+
+## Pass 2026-11-23: idle again, nothing open on the road
+
+TLDR: Read the night 2026-11-22 and found it idle, because the night host was at 73 GB free at 23:00 (under the 100 GB bar); every open road step needs the owner, so nothing was built or queued.
+**Night.** 2026-11-22: no queued work ran (code a7e00b5), fallback list used up. `scripts/missed_passes.py`: 1 night ran without new work (2026-11-22, idle, 15 behind main); not a finding. Inbox: nothing left to ask; pooled 7 nights unchanged (gain +0.037 [0.025, 0.05]).
+**Disk.** Night host 71 GB free now (73 at 23:00; 87-88 two days ago, so it fell about 15 GB, cause not looked into: read-only pass). Influx data 66G (was 56G); VM disk 23 GB free of 98. About 29 GB short of the bar and trending down. Nothing deleted by this pass.
+**Blocked.** Road step 5 (`locked-101r` reinstated by amendment 0ceaded, but needs 100 GB free and the VM disk checked) and backlog 4's Qwen3-14B arm (model download) wait on the owner. Freeing space means exporting finished runs with `scripts/cold-export.sh` and dropping raw points, the owner's call.
+**Queue tonight.** Nothing new.
+**Minions.** Logs short, read directly.
+
+Night 2026-11-22/23: no finding (idle, disk low). Incidents: disk low, nothing ran.
+Open ideas: 5 (BACKLOG.md, Open).
