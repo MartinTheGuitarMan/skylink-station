@@ -1047,3 +1047,15 @@ TLDR: Read the night 2026-11-22 and found it idle, because the night host was at
 
 Night 2026-11-22/23: no finding (idle, disk low). Incidents: disk low, nothing ran.
 Open ideas: 5 (BACKLOG.md, Open).
+
+## Pass 2026-11-24: INCIDENT, night host disk full
+
+TLDR: Found the night host's disk 100 % full (about 100 MB free) and its Docker VM not answering, because free space fell from 96 GB at 23:00 to nothing during the day while the VM was left running; I did read-only checks only and queued nothing, since pushing code or starting runs onto a full disk could corrupt data.
+**Night.** 2026-11-23: no queued work ran (code c268d01), fallback list used up. `scripts/missed_passes.py`: 1 night ran without new work (2026-11-23, idle); not a finding. Inbox: nothing left to ask; pooled 7 nights unchanged (gain +0.037 [0.025, 0.05]).
+**Incident.** `night-sync.sh status`: free disk 0 GB, `VM NOT ANSWERING` (colima status fails, containers influxdb and nodered unhealthy, up 8 h although the VM should be off by day). `ssh df /`: 460Gi size, 101Mi avail, 100 %. At end of night: 96 GB free, Influx data 66G, VM disk 23 GB free of 98. Cause not investigated (read-only). `night-sync.sh pull` could not finish its bundle step (no space in /tmp on the day host at that moment; local disk itself has 207 GB free).
+**Blocked.** Nothing deleted, VM not touched, no push to the night host, no runs queued. Owner must decide what to free (cold-export and drop finished dev runs, or other).
+**Queue tonight.** Nothing new.
+**Minions.** Not needed.
+
+Night 2026-11-23/24: no finding (idle, disk full). Incidents: disk full, VM not answering, nothing ran.
+Open ideas: 5 (BACKLOG.md, Open).
