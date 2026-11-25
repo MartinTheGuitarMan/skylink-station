@@ -1059,3 +1059,16 @@ TLDR: Found the night host's disk 100 % full (about 100 MB free) and its Docker 
 
 Night 2026-11-23/24: no finding (idle, disk full). Incidents: disk full, VM not answering, nothing ran.
 Open ideas: 5 (BACKLOG.md, Open).
+
+## Pass 2026-11-25: night host recovered disk, VM still not answering
+
+TLDR: Read the night 2026-11-24 and found nothing ran, because the Docker stack would not start (InfluxDB not healthy) after the disk-full incident; I did read-only checks only and queued nothing, since the VM is an incident state and every open road step needs the owner.
+**Night.** 2026-11-24: nothing ran (code c268d01), `failed: docker stack not available (InfluxDB not healthy)`, 78 GB free at 23:00. `scripts/missed_passes.py`: 1 night ran without new work (2026-11-24, idle, 0 behind main); not a finding. Inbox: not touched (VM incident, no new nights).
+**Disk.** `status` now: 95 GB free (was about 0 yesterday; the free-up came from something other than this pass, cause unknown). Still under the 100 GB bar. Influx data and VM disk not readable.
+**Incident.** `status`: `VM NOT ANSWERING` (colima status fails; influxdb and nodered unhealthy, grafana, river up 29 h). Read-only; VM not touched, nothing deleted.
+**Blocked.** Locked-101r (needs 100 GB free and a checked VM disk) and Qwen3-14B download wait on the owner.
+**Queue tonight.** Nothing new.
+**Minions.** Not needed.
+
+Night 2026-11-24/25: no finding (idle, VM not answering). Incidents: docker stack failed, nothing ran.
+Open ideas: 5 (BACKLOG.md, Open).
