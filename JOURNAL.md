@@ -1072,3 +1072,16 @@ TLDR: Read the night 2026-11-24 and found nothing ran, because the Docker stack 
 
 Night 2026-11-24/25: no finding (idle, VM not answering). Incidents: docker stack failed, nothing ran.
 Open ideas: 5 (BACKLOG.md, Open).
+
+## Pass 2026-11-26: VM still not answering, third idle night
+
+TLDR: Read the night 2026-11-25 and found nothing ran, because the Docker stack again failed to start (InfluxDB not healthy) and the host is at 94 GB free (under the 100 GB bar); I did read-only checks only and queued nothing, since the VM is in incident state and every open road step needs the owner.
+**Night.** 2026-11-25: nothing ran (code c268d01), `failed: docker stack not available (InfluxDB not healthy)`, 95 GB free at 23:00. `scripts/missed_passes.py`: 1 night ran without new work (2026-11-25, idle, 0 behind main); not a finding. Inbox: no unanswered questions.
+**Disk.** 94 GB free now. Influx data and VM disk not readable (VM off or broken).
+**Incident.** `status`: `VM NOT ANSWERING` (colima process runs, `colima status` fails; influxdb and nodered unhealthy for 2 days, grafana and river up). Unchanged since 2026-11-24. VM not touched, nothing deleted.
+**Blocked.** Locked-101r (needs 100 GB free and a checked VM disk) and the Qwen3-14B download wait on the owner. Nothing buildable on the road without them.
+**Queue tonight.** Nothing new.
+**Minions.** Not needed (short logs, no code commits this pass).
+
+Night 2026-11-25/26: no finding (idle, VM not answering). Incidents: docker stack failed, nothing ran.
+Open ideas: 5 (BACKLOG.md, Open).
