@@ -1110,3 +1110,10 @@ TLDR: Read the night 2026-11-27 and found the Docker stack started cleanly again
 
 Night 2026-11-27/28: no finding (idle, disk low). Incidents: nothing ran.
 Open ideas: 5 (BACKLOG.md, Open).
+
+## 2026-11-28: nightly cold pass (automation of the existing export)
+TLDR: the cold export existed but every run was exported by hand and the nightly job was off, so I added one nightly pass that exports the next finished run and checks it, because the locked runs had no safety copy when the Docker VM disk failed; not live yet, it needs a healthy VM and the owner's sudo install.
+- Why: owner, 2026-11-28, "Yes, automate the nightly export". Cold export, verify, restore and the retention rule are unchanged.
+- What: `scripts/cold-nightly.sh` (one run per night, raw first, then forecasts; locked runs only with `COLD_ALLOW_LOCKED=1`; optional second copy `COLD_COPY2` checked by an offline verify; Sunday offline verify of everything; stop file after a failure; status in `runs/cold-nightly-status.txt`), `scripts/install-cold-nightly.sh` (system LaunchDaemon, owner runs it with sudo), tests `tests/test_cold_nightly.py` (6 pass, stubbed export).
+- Not done: never drops raw data (that stays `drop-raw.sh`, owner's call); no live run; not installed on the night host; no second-copy target chosen yet (the pass says so in its status line).
+- Open on the night host at this date: locked-101r and locked-102 have no export; dev-s2-drift, dev-s3-r, dev-s3-r2, escalation likewise.
