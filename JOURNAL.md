@@ -1098,3 +1098,15 @@ TLDR: Read the night 2026-11-26 and found nothing ran, because the Docker stack 
 
 Night 2026-11-26/27: no finding (idle, VM not answering). Incidents: docker stack failed, nothing ran.
 Open ideas: 5 (BACKLOG.md, Open).
+
+## Pass 2026-11-28: VM answering again, fifth idle night
+
+TLDR: Read the night 2026-11-27 and found the Docker stack started cleanly again but nothing ran, because the host had 93 GB free at 23:00 (under the 100 GB bar) and the default queue is used up; I queued nothing, since the only open road step (`locked-101r`) is gated on the owner's VM disk check.
+**Night.** 2026-11-27: no queued work ran (code c268d01), fallback list used up. VM cold-started, `docker ready`, `stack ready`, then stopped by design. `scripts/missed_passes.py`: 1 night ran without new work (2026-11-27, idle, 0 behind main); not a finding. Inbox: nothing left to ask; pooled 7 nights unchanged (gain +0.037 [0.025, 0.05]).
+**Disk.** Night host 116 GB free now (93 at 23:00, 92 at end; the free space moves for reasons outside this pass, cause not looked into). Influx data 66G; VM disk 23 GB free of 98 (end of night). The incident of 2026-11-24 to 2026-11-26 (VM not answering) is over: the stack came up on its own last night; cause unknown, nothing was touched by this pass.
+**Blocked.** Road step 5 (`locked-101r`: line stays commented out until the owner has done the VM disk check) and backlog 4's Qwen3-14B arm (model download) wait on the owner. Not queued: a dev replicate, because the host sat under 100 GB free at 23:00 and `nightly.sh` would refuse it anyway.
+**Queue tonight.** Nothing new.
+**Minions.** Not needed (short logs, journal-only commit; scan_diff skipped as no code or data changed).
+
+Night 2026-11-27/28: no finding (idle, disk low). Incidents: nothing ran.
+Open ideas: 5 (BACKLOG.md, Open).
