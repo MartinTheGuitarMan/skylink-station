@@ -85,6 +85,21 @@ def window_end(spec: str | None) -> dt.datetime | None:
     return end if end > now else end + dt.timedelta(days=1)
 
 
+def link_state_at_stop(http, nodered: str, emitted: dict) -> dict:
+    """C8 accounting at stop time (amended 2026-11-14): what the link buffer holds ("in_flight") and what overflow
+    dropped, per stream, from Node-RED's own state, before anything restarts. Empty when /state does not answer;
+    the offline replay in `skylink.accounting` then stands in, and a missing log is reported."""
+    try:
+        st = http.get(f"{nodered}/state").raise_for_status().json()
+        held, drop = st["buffered_by"], st["dropped_by"]
+    except Exception as e:  # noqa: BLE001 - a missing log must not lose the run's summary
+        print(f"warning: link state at stop not logged ({e}); C8 will use the offline replay", file=sys.stderr, flush=True)
+        return {}
+    return {"in_flight": {s: int(held.get(s, 0)) for s in emitted},
+            "overflow_dropped": {s: int(drop.get(s, 0)) for s in emitted if drop.get(s, 0)},
+            "link_state": {k: st[k] for k in ("up", "clock", "buffered_now", "n")}}
+
+
 def run(args: argparse.Namespace) -> int:
     cfg = load_cfg(args.config, args.seed, args.days)
     r = cfg["run"]
@@ -160,6 +175,7 @@ def run(args: argparse.Namespace) -> int:
     done = ck["next_block"] >= total_blocks
     summary = {"run": run_id, "finished": done, "next_block": ck["next_block"], "hash": ck["chain"],
                "emitted": ck["emitted"], "posts": posted}
+    summary.update(link_state_at_stop(http, args.nodered, ck["emitted"]))
     (out_dir / "summary.json").write_text(json.dumps(summary, indent=1))
     print(json.dumps(summary))
     return 0

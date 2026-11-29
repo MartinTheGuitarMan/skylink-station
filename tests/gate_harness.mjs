@@ -7,7 +7,7 @@ const mk = (n) => new Function('msg', 'flow', 'env', 'node', common + '\n' + rea
 const input = JSON.parse(fs.readFileSync(0, 'utf8'));
 const store = {};
 const flow = { get: (k) => store[k], set: (k, v) => { store[k] = v; } };
-const cfgFn = mk('config'), gate = mk('gate');
+const cfgFn = mk('config'), gate = mk('gate'), stateFn = mk('state');
 const ENV = { get: (k) => 'http://stub/' + k };
 const epoch = 1767225600000000;
 cfgFn({ payload: { run: 'r', seed: input.seed, epoch_us: epoch, resume_s: input.resume_s || 0, ...input.cfg } }, flow, ENV, {});
@@ -37,4 +37,5 @@ for (let s = start; s < start + input.seconds; s++) {
     for (const m of O[3]) { bfOut += m.payload.t.length; backfillOrder.push(m.payload.t[0]); }
 }
 const st = flow.get('st');
-console.log(JSON.stringify({ trace, liveOut, bfOut, emitted, n: st.n, bufPts: st.bufPts, up: st.up, backfillOrder, ctrl }));
+const state = stateFn({}, flow, ENV, {}).payload;   // what GET /state returns (C8 in-flight accounting)
+console.log(JSON.stringify({ state, trace, liveOut, bfOut, emitted, n: st.n, bufPts: st.bufPts, up: st.up, backfillOrder, ctrl }));

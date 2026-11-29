@@ -944,6 +944,87 @@ TLDR: Read last night and logged the fallback run `dev-s3-r2` (hash equal to `de
 Night 2026-11-07/08: no finding (fallback replicate, hash equal). Incidents: none.
 Open ideas: 5 (BACKLOG.md, Open).
 
+## Pass 2026-11-09: idle night, disk low, nothing allowed to build
+
+TLDR: Read last night and found it idle, because the night host had 58 GB free at 23:00 and a simulation needs 100; the road has no open step without the owner, so nothing was built or queued.
+**Night.** 2026-11-08: no queued work ran (default queue on code d208c20, exhausted or blocked; 58 GB free, need 100). Inbox: nothing left to ask; pooled 7 nights unchanged (gain +0.037 [0.025, 0.05]). `scripts/missed_passes.py`: 1 night ran without new work (2026-11-08, idle, 4 behind main); not a finding.
+**Disk.** Night host 59 GB free now. Influx data 47G; VM disk 43 GB free of 98 (was 21 GB free on 2026-11-08, so space came back with nothing deleted by this pass). Under the 100 GB bar. Export of `dev-s3-r` and `dev-s3-r2` and the drop of finished dev runs are the owner's call.
+**Blocked.** Road step 5 (locked runs) waits on the owner's VM filesystem check and the 100 GB bar. Backlog 4's Qwen3-14B arm needs a model download (owner).
+**Queue tonight.** Nothing new; a simulation would not start under 100 GB.
+**Minions.** Logs short, read directly. `scan_diff` before the push.
+
+Night 2026-11-08/09: no finding (idle, disk low). Incidents: disk low, nothing ran.
+Open ideas: 5 (BACKLOG.md, Open).
+
+## Pass 2026-11-10: idle night, disk low, nothing allowed to build
+
+TLDR: Read last night and found it idle, because the night host had 81 GB free at 23:00 and a simulation needs 100; the road has no open step without the owner, so nothing was built or queued.
+**Night.** 2026-11-09: no queued work ran (default queue on code b249cd6, exhausted or blocked; 81 GB free, need 100). Inbox: nothing left to ask; pooled 7 nights unchanged (gain +0.037 [0.025, 0.05]). `scripts/missed_passes.py`: 1 night ran without new work (2026-11-09, idle, 0 behind main); not a finding.
+**Disk.** Night host 78 GB free now. Influx data 47G; VM disk 43 GB free of 98 (unchanged since last pass). Under the 100 GB bar. Export of `dev-s3-r` and `dev-s3-r2` and the drop of finished dev runs are the owner's call. Nothing deleted by this pass.
+**Blocked.** Road step 5 (locked runs) waits on the owner's VM filesystem check and the 100 GB bar. Backlog 4's Qwen3-14B arm needs a model download (owner).
+**Queue tonight.** Nothing new; a simulation would not start under 100 GB.
+**Minions.** Logs short, read directly. `scan_diff` before the push.
+
+Night 2026-11-09/10: no finding (idle, disk low). Incidents: disk low, nothing ran.
+Open ideas: 5 (BACKLOG.md, Open).
+
+## Pass 2026-11-11: locked-101r ran, but its raw count is 0.31% short (C8)
+
+TLDR: Read last night and logged the locked run `locked-101r` (seed 101, 7 d), because it finished; its raw-point count is 0.31% below what the simulator emitted with no overflow drops, so under C8 it is void until the owner decides; nothing else was queued.
+**Night.** 2026-11-10: LOCKED RUN `locked-101r` (seed 101, 7 d, 60x, code 13417a1) finished ok, hash cbd20162... Inbox: nothing left to ask; pooled 7 nights unchanged (gain +0.037 [0.025, 0.05]). `scripts/missed_passes.py`: no missed passes. Collect `locked` ok (c2 `dev-c2-1x`).
+**C8.** From `runs/night/verdict/locked/locked-101r.json`: raw points / emitted = 0.9969 on all five streams (temp 6012390 of 6031090, pressure 6019963 of 6038663, wind 12019512 of 12056912, vibration 60155294 of 60342294, solar 3006110 of 3015460); `overflow_dropped` is empty. The dev runs `dev-s1-r` and `dev-s2-r` show 1.0000. C8 says any other difference is a bug and the run's results are void. Same ratio on all streams points at a short gap in storage writes (the VM was cold-started at 23:00), not at a stream fault; cause not yet found. Not read: no C3/C5 numbers from this run.
+**Disk.** Night host 56 GB free now (127 at 23:00, 68 at 02:35). Influx data 56G; VM disk 34 GB free of 98. Under the 100 GB bar, so no simulation starts tonight. Nothing deleted by this pass.
+**Decision.** Locked-101r is treated as void under C8 pending the owner. No further locked run queued: the cause of the gap is unknown and 102 could repeat it; the queue is unchanged and the host is under 100 GB anyway.
+**Minions.** Logs short, read directly. `scan_diff` before the push.
+
+Night 2026-11-10/11: finding (locked run fails C8 data integrity, 0.31% of raw points missing). Incidents: C8 mismatch.
+Open ideas: 5 (BACKLOG.md, Open).
+
+## Pass 2026-11-12: idle night, disk low, locked-101r still waits on the owner
+
+TLDR: Read last night and found it idle, because the night host had 33 GB free at 23:00 and a simulation needs 100; the road's next step (locked runs) waits on the owner's call on the C8 gap in `locked-101r`, so nothing was built or queued.
+**Night.** 2026-11-11: no queued work ran (default queue on code 932782f, exhausted or blocked; 33 GB free, need 100). Inbox: nothing left to ask; pooled 7 nights unchanged (gain +0.037 [0.025, 0.05]). `scripts/missed_passes.py`: 1 night ran without new work (2026-11-11, idle, 0 behind main); not a finding.
+**Disk.** Night host 83 GB free now (33 at 23:00). Influx data 57G; VM disk 33 GB free of 98. Under the 100 GB bar. Nothing deleted by this pass.
+**Blocked.** Road step 5 waits on the owner's decision about `locked-101r` (C8, 0.31% short, cause unknown) and on the 100 GB bar. Backlog 4's Qwen3-14B arm needs a model download (owner).
+**Queue tonight.** Nothing new.
+**Minions.** Logs short, read directly. `scan_diff` before the push.
+
+Night 2026-11-11/12: no finding (idle, disk low). Incidents: disk low, nothing ran.
+Open ideas: 5 (BACKLOG.md, Open).
+
+## Pass 2026-11-13: idle night, disk low, locked-101r still waits on the owner
+
+TLDR: Read last night and found it idle, because the night host had 86 GB free at 23:00 and a simulation needs 100; the road's next step (locked runs) still waits on the owner's call on the C8 gap in `locked-101r`, so nothing was built or queued.
+**Night.** 2026-11-12: no queued work ran (default queue on code 720b3ab, exhausted or blocked; 86 GB free, need 100). Inbox: nothing left to ask; pooled 7 nights unchanged (gain +0.037 [0.025, 0.05]). `scripts/missed_passes.py`: 1 night ran without new work (2026-11-12, idle, 0 behind main); not a finding.
+**Disk.** Night host 85 GB free now. Influx data 57G; VM disk 33 GB free of 98 (unchanged). Under the 100 GB bar. Nothing deleted by this pass.
+**Blocked.** Road step 5 waits on the owner's decision about `locked-101r` (C8, 0.31% short, cause unknown) and on the 100 GB bar. Backlog 4's Qwen3-14B arm needs a model download (owner).
+**Queue tonight.** Nothing new.
+**Minions.** Logs short, read directly. `scan_diff` before the push.
+
+Night 2026-11-12/13: no finding (idle, disk low). Incidents: disk low, nothing ran.
+Open ideas: 5 (BACKLOG.md, Open).
+
+## Owner decision 2026-11-13: locked-101r is void; Qwen3-14B download approved
+
+TLDR: Recorded the owner's decisions of 2026-11-13, because the daily pass was waiting on them: `locked-101r` is void under C8 (0.31% of raw points missing, cause unknown), and the Qwen3-14B download for backlog item 4 is approved; no run was queued and no data was dropped.
+- **C8.** Owner (Martin, 2026-11-13): "Void." `locked-101r` (seed 101, 7 d, code 13417a1) does not count towards the locked verdict. Whether seed 101 is run again, and when, is not decided; the cause of the gap stays open, and the disk bar (100 GB) still applies. Do not queue another locked run until the cause is understood or the owner says otherwise.
+- **Backlog 4.** Owner: "Go." `lms get qwen/qwen3-14b --mlx` started on the day host (the Air) at 18:5x; 8.32 GB, about 14 minutes. The model is not loaded and no run uses it yet; the Qwen3-14B arm runs in a night window, nice'd, through the minions as before.
+- **Disk plan.** The retention plan (`docs/disk-growth-and-retention.md`, branch `influx-retention-plan`, commit b5920c4 and two more) awaits the owner's choice of first step. Nothing exported, dropped or restored.
+
+## Pass 2026-11-14: idle night, disk low; O2 Qwen3-14B arm run, backlog 4 written off
+
+TLDR: Read last night and found it idle (85 GB free at 23:00, need 100), then ran the Qwen3-14B arm of O2 on the day host because the owner approved the download and it was the only open step; the physics text did not help (-0.011), so backlog 4 is written off.
+**Night.** 2026-11-13: no queued work ran (default queue on code c304ab4, exhausted or blocked; 85 GB free, need 100). Inbox: nothing left to ask; pooled 7 nights unchanged (gain +0.037 [0.025, 0.05]). `scripts/missed_passes.py`: 1 night ran without new work (2026-11-13, idle); not a finding.
+**Disk.** Night host 84 GB free now. Influx data 57G; VM disk 33 GB free of 98 (unchanged). Under the 100 GB bar. Nothing deleted by this pass.
+**O2, Qwen3-14B** (`runs/agent/o2-q14`, as registered 2026-11-05; 300 cases, 3 worked examples per class, with `docs/station-knowledge.md`; day host, on power, nice'd, 816 s, one model loaded, unloaded after). Why: backlog 4's last arm. Result: macro-F1 0.786 vs 0.797 without (`five-q14-t3`), difference -0.011, paired bootstrap CI [-0.055, +0.034] (2000 resamples, same ids and truth); invalid 0. Not shown (bar +0.03). Correct answers without/with: temp 65/68 of 72, pressure 30/31 of 33, wind 42/37 of 54, vibration 69/65 of 88, solar 35/37 of 53.
+**Read honestly.** Two models, one run each, no gain; H15 (both gain) is wrong. The "gap to Claude closes" check on the 200 escalation cases was not run: no arm gained on the 300 cases, so it would not have changed the reading. Run-to-run noise was not measured.
+**Decision.** Backlog 4 closed as written off with that reason; recipe updated. Open ideas fall from 5 to 4.
+**Queue tonight.** Nothing new: under 100 GB a simulation would not start. Locked runs stay stopped (owner, 2026-11-13: locked-101r void, cause open).
+**Minions.** Logs short, read directly. `scan_diff` before the push.
+
+Night 2026-11-13/14: no finding (idle, disk low). Incidents: disk low, nothing ran. Day work: O2 Qwen3-14B not shown.
+Open ideas: 4 (BACKLOG.md, Open).
+
 ## Investigation 2026-11-14: the C8 gap in `locked-101r` is the buffer at the end of the run
 
 TLDR: Traced the 0.31 % raw-point gap of `locked-101r` to the last 1 870 s of the run, because seed 101's final outage is still open when the run ends and C8 has no term for points held in the buffer; read-only, nothing run, queued or dropped, and the cause is confirmed to the point on all five streams.
@@ -951,6 +1032,25 @@ TLDR: Traced the 0.31 % raw-point gap of `locked-101r` to the last 1 870 s of th
 **Latent bug.** `replay.py` never writes `overflow_dropped` into `summary.json`, so C8 has always assumed zero overflow.
 **Not done.** The confirming InfluxDB queries need the VM (owner's OK). No amendment, no code change; the fix and the precondition list for a re-run are in `reports/c8-gap-locked-101r.md`. `locked-101r` stays void until the owner decides (reinstate under an amended C8, or void and re-run, which repeats the gap for seed 101).
 **Minions.** Journal read with the repo's own grep; analysis was scripts.
+
+## Amendment 2026-11-14: C8 counts points in flight at the run's end
+
+TLDR: Amended C8 on the owner's word ("Yes, amend C8") so that points still in the link buffer when a run stops count as in flight, not missing, because the `locked-101r` gap was exactly such a buffer; the in-flight count is now logged at stop time and checked against an offline replay, and the seed-101 re-run waits only on the 100 GB disk bar and the owner's go.
+**Changed.** `docs/success-criteria.md` (dated amendment; thresholds, scores, hypotheses and seeds unchanged); `src/skylink/accounting.py` (buffer replay and expected-stored); `verdict.c8` (raw = emitted − overflow drops − in flight, replay must match the logged counts exactly); Node-RED `config.js`, `gate.js`, `state.js` (per-stream drop counters, per-stream buffer content on `GET /state`; `flows.json` rebuilt); `replay.py` writes `in_flight`, `overflow_dropped` and `link_state` into `summary.json` at stop (it never wrote `overflow_dropped` before); `scripts/verdict.py collect` stores both the logged counts and the replay. `coldexport.expected_counts` is not touched (the retention session's file); it should call `accounting.expected_stored` when their branch lands.
+**Tests.** 161 pass. New: a run ending mid-outage passes with the exact in-flight count; a point lost (or added) fails; a logged count off by one against the replay fails; a run ending with the link up has in-flight 0; the replay equals the Node-RED gate (with and without overflow) and `/state`; `locked-101r` reproduced from the link model (271 150 points, per-stream counts exact) and from the generators.
+**Not done.** No VM, no run, no queue, no locked data touched. The Node-RED change is not deployed to the night host (it needs `mini-sync.sh` and the owner's go before the next locked run).
+
+## Pass 2026-11-15: idle night, disk low; nothing open on the road
+
+TLDR: Read last night and found it idle (87 GB free at 23:00, need 100), because the night host's disk is still under the simulation bar; the road has no open step without the owner (locked runs wait on the disk bar and his go), so nothing was built or queued.
+**Night.** 2026-11-14: no queued work ran (default queue on code a5a60f6, exhausted or blocked). Inbox: nothing left to ask; pooled 7 nights unchanged (gain +0.037 [0.025, 0.05]). `scripts/missed_passes.py`: 6 nights since 2026-11-08 ran without new work, the last one 2026-11-14 (idle, 4 behind main); not a finding.
+**Disk.** Night host 46 GB free now (87 at 23:00). Influx data 57G; VM disk 33 GB free of 98 (unchanged). Nothing deleted by this pass; export and drop of finished dev runs is the owner's call.
+**Blocked.** Road step 5 (locked runs, seed 101 re-run after the C8 amendment) waits on 100 GB free and the owner's go; the amended Node-RED files are not deployed to the night host yet (`mini-sync.sh`, owner's go). The disk plan still awaits his choice of first step.
+**Queue tonight.** Nothing new; under 100 GB a simulation would not start.
+**Minions.** Logs short, read directly. `scan_diff` before the push.
+
+Night 2026-11-14/15: no finding (idle, disk low). Incidents: disk low, nothing ran.
+Open ideas: 4 (BACKLOG.md, Open).
 
 ## Pass 2026-11-16: seven idle nights, nothing open on the road
 
@@ -1123,3 +1223,14 @@ TLDR: the damaged VM disk was copied and read out, and the recovered Influx hold
 - Evidence: all 55 Influx files verify (`influxd inspect verify-tsm`, 0 broken blocks of 10,136,587). Counts against `summary.json`: `locked-101r` short exactly by the documented 271,150 buffered points (C8 report), `locked-102` short by 8,789,605 points, an equal share on every stream.
 - Done: amendment 6 in `docs/success-criteria.md`; `locked-101r` exported to Cold from the recovered store with an explicit recorded allowance for the documented gap (`accepted_gap` in the manifest); nothing dropped; second copy to the Air by `scripts/cold-copy-pull.sh`.
 - Not done: fresh VM, deleting the old datadisk (owner's yes), uncommenting the locked run lines (owner), the `locked-102r` run.
+
+## Amendment 2026-11-22: finish line, plateau stop in numbers, locked-101r reinstated
+
+TLDR: Replaced the stop rule ("no findings and no idea left open", which new ideas kept resetting) with a finish line, because the experiment could never end; it now ends when the locked verdict is written and a pass shows no metric improvement by fixed numeric thresholds, with a hard date of 2026-12-06, and `locked-101r` is reinstated under the 2026-11-14 C8 wording instead of re-run. Owner: "Yes to both, merge it". No criterion threshold, verdict rule or hypothesis changed; see `docs/success-criteria.md`, Amendments.
+
+## Locked run 2026-11-22: `locked-102` finished (seed 102, code a7e00b5)
+
+TLDR: Ran the locked seed 102 for 7 simulated days on the Mini in the daytime (started 13:57, finished 17:44, 3 h 47 min), because the owner approved it ("Yes, start 102") once host disk was above the 100 GB bar; it finished clean and was not scored or looked at.
+**Run.** `config/scenario-default.toml`, seed 102, `--speed 60`, all five streams, block 10080 of 10080, stream hash `88e32d7c...b361c`. Emitted: temp 6 036 706, pressure 6 035 817, wind 12 064 415, vibration 60 258 673, solar 3 019 002. Link: 39 outages, 11 745 439 points buffered and all 11 745 439 backfilled, dropped 0, **in flight at stop 0** (the link was up at the end, so seed 102 does not repeat the seed-101 end-of-run outage). VM stopped by the run script at 17:44:29.
+**Not done.** No score, collect or C8 stored-count check yet (the `locked` collect is a later step). Raw points stay in InfluxDB until the locked verdict (retention rule).
+**Disk.** Host free 108 GB at the start, 15 GB at the end (the run's data plus Time Machine local snapshots holding rewritten blocks); no locked run fits again until space is made. Next locked runs 103-105 and the C7 replicate `locked-101b` need at least 100 GB free at 23:00.

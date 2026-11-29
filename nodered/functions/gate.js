@@ -40,6 +40,7 @@ if (!st.up) {
     st.buffer.push(p); st.bufPts += npts; st.n.buffered += npts;
     while (st.bufPts > cfg.max_buffer_points && st.buffer.length > 1) {   // finite local storage: drop oldest
         const d = st.buffer.shift(); st.bufPts -= d.t.length; st.n.dropped += d.t.length;
+        st.dropped_by[d.stream] = (st.dropped_by[d.stream] || 0) + d.t.length;
     }
 }
 if (backfill && st.up && st.buffer.length) {

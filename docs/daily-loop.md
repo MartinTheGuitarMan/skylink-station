@@ -72,7 +72,7 @@ morning), after the night on the night host. Do one pass, report, stop. The rule
    report and start the report with `STOPP NÅTT`, asking the owner to turn off the scheduled task and the night host's nightly daemon.
 
 ## Raw data retention (owner, 2026-10-31)
-Raw sensor points leave InfluxDB by run, not by age. A finished run is scored, passes its C8 data check, is exported to cold
+Raw sensor points leave InfluxDB by run, not by age. A finished run is scored, passes its C8 data check (stored = emitted − overflow drops − points in flight at stop, amended 2026-11-14), is exported to cold
 storage (`scripts/cold-export.sh <run>`: zstd Parquet, manifest with per-stream counts, SHA-256, verified against `summary.json`)
 and only then may its raw points be dropped (`scripts/drop-raw.sh` refuses a run with no verified export).
 - **Dev runs:** export, then drop.
