@@ -116,6 +116,22 @@ def test_count_mismatch_is_refused(env):
     assert not (cold / "skylink" / "dev-1").exists()
 
 
+def test_accepted_gap_is_explicit_recorded_and_exact(env):
+    cold = env[0]
+    # one point of stream a is known to be absent (as the buffered points of locked-101r): refused without the allowance
+    with pytest.raises(ce.ExportError):
+        do(Fake(drop_one=True), env)
+    m = do(Fake(drop_one=True), env, accepted_gap={"a": 1})
+    assert m["accepted_gap"] == {"a": 1}
+    d = cold / "skylink" / "dev-1"
+    s = json.loads((env[1] / "dev-1/summary.json").read_text())
+    assert ce.verify_dir(d, s, "dev-1")["accepted_gap"] == {"a": 1}
+    # the allowance is exact: a wrong number is refused
+    shutil.rmtree(d)
+    with pytest.raises(ce.ExportError):
+        do(Fake(drop_one=True), env, accepted_gap={"a": 2})
+
+
 def test_overflow_drops_are_subtracted_like_c8(env):
     env[2](overflow_dropped={"a": 1})
     do(Fake(drop_one=True), env)

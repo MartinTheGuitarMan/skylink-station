@@ -1136,6 +1136,94 @@ TLDR: Read the night 2026-11-21 and found it idle, because the night host was at
 Night 2026-11-21/22: no finding (idle, disk low). Incidents: disk low, nothing ran.
 Open ideas: 5 (BACKLOG.md, Open).
 
+## Pass 2026-11-23: idle again, nothing open on the road
+
+TLDR: Read the night 2026-11-22 and found it idle, because the night host was at 73 GB free at 23:00 (under the 100 GB bar); every open road step needs the owner, so nothing was built or queued.
+**Night.** 2026-11-22: no queued work ran (code a7e00b5), fallback list used up. `scripts/missed_passes.py`: 1 night ran without new work (2026-11-22, idle, 15 behind main); not a finding. Inbox: nothing left to ask; pooled 7 nights unchanged (gain +0.037 [0.025, 0.05]).
+**Disk.** Night host 71 GB free now (73 at 23:00; 87-88 two days ago, so it fell about 15 GB, cause not looked into: read-only pass). Influx data 66G (was 56G); VM disk 23 GB free of 98. About 29 GB short of the bar and trending down. Nothing deleted by this pass.
+**Blocked.** Road step 5 (`locked-101r` reinstated by amendment 0ceaded, but needs 100 GB free and the VM disk checked) and backlog 4's Qwen3-14B arm (model download) wait on the owner. Freeing space means exporting finished runs with `scripts/cold-export.sh` and dropping raw points, the owner's call.
+**Queue tonight.** Nothing new.
+**Minions.** Logs short, read directly.
+
+Night 2026-11-22/23: no finding (idle, disk low). Incidents: disk low, nothing ran.
+Open ideas: 5 (BACKLOG.md, Open).
+
+## Pass 2026-11-24: INCIDENT, night host disk full
+
+TLDR: Found the night host's disk 100 % full (about 100 MB free) and its Docker VM not answering, because free space fell from 96 GB at 23:00 to nothing during the day while the VM was left running; I did read-only checks only and queued nothing, since pushing code or starting runs onto a full disk could corrupt data.
+**Night.** 2026-11-23: no queued work ran (code c268d01), fallback list used up. `scripts/missed_passes.py`: 1 night ran without new work (2026-11-23, idle); not a finding. Inbox: nothing left to ask; pooled 7 nights unchanged (gain +0.037 [0.025, 0.05]).
+**Incident.** `night-sync.sh status`: free disk 0 GB, `VM NOT ANSWERING` (colima status fails, containers influxdb and nodered unhealthy, up 8 h although the VM should be off by day). `ssh df /`: 460Gi size, 101Mi avail, 100 %. At end of night: 96 GB free, Influx data 66G, VM disk 23 GB free of 98. Cause not investigated (read-only). `night-sync.sh pull` could not finish its bundle step (no space in /tmp on the day host at that moment; local disk itself has 207 GB free).
+**Blocked.** Nothing deleted, VM not touched, no push to the night host, no runs queued. Owner must decide what to free (cold-export and drop finished dev runs, or other).
+**Queue tonight.** Nothing new.
+**Minions.** Not needed.
+
+Night 2026-11-23/24: no finding (idle, disk full). Incidents: disk full, VM not answering, nothing ran.
+Open ideas: 5 (BACKLOG.md, Open).
+
+## Pass 2026-11-25: night host recovered disk, VM still not answering
+
+TLDR: Read the night 2026-11-24 and found nothing ran, because the Docker stack would not start (InfluxDB not healthy) after the disk-full incident; I did read-only checks only and queued nothing, since the VM is an incident state and every open road step needs the owner.
+**Night.** 2026-11-24: nothing ran (code c268d01), `failed: docker stack not available (InfluxDB not healthy)`, 78 GB free at 23:00. `scripts/missed_passes.py`: 1 night ran without new work (2026-11-24, idle, 0 behind main); not a finding. Inbox: not touched (VM incident, no new nights).
+**Disk.** `status` now: 95 GB free (was about 0 yesterday; the free-up came from something other than this pass, cause unknown). Still under the 100 GB bar. Influx data and VM disk not readable.
+**Incident.** `status`: `VM NOT ANSWERING` (colima status fails; influxdb and nodered unhealthy, grafana, river up 29 h). Read-only; VM not touched, nothing deleted.
+**Blocked.** Locked-101r (needs 100 GB free and a checked VM disk) and Qwen3-14B download wait on the owner.
+**Queue tonight.** Nothing new.
+**Minions.** Not needed.
+
+Night 2026-11-24/25: no finding (idle, VM not answering). Incidents: docker stack failed, nothing ran.
+Open ideas: 5 (BACKLOG.md, Open).
+
+## Pass 2026-11-26: VM still not answering, third idle night
+
+TLDR: Read the night 2026-11-25 and found nothing ran, because the Docker stack again failed to start (InfluxDB not healthy) and the host is at 94 GB free (under the 100 GB bar); I did read-only checks only and queued nothing, since the VM is in incident state and every open road step needs the owner.
+**Night.** 2026-11-25: nothing ran (code c268d01), `failed: docker stack not available (InfluxDB not healthy)`, 95 GB free at 23:00. `scripts/missed_passes.py`: 1 night ran without new work (2026-11-25, idle, 0 behind main); not a finding. Inbox: no unanswered questions.
+**Disk.** 94 GB free now. Influx data and VM disk not readable (VM off or broken).
+**Incident.** `status`: `VM NOT ANSWERING` (colima process runs, `colima status` fails; influxdb and nodered unhealthy for 2 days, grafana and river up). Unchanged since 2026-11-24. VM not touched, nothing deleted.
+**Blocked.** Locked-101r (needs 100 GB free and a checked VM disk) and the Qwen3-14B download wait on the owner. Nothing buildable on the road without them.
+**Queue tonight.** Nothing new.
+**Minions.** Not needed (short logs, no code commits this pass).
+
+Night 2026-11-25/26: no finding (idle, VM not answering). Incidents: docker stack failed, nothing ran.
+Open ideas: 5 (BACKLOG.md, Open).
+
+## Pass 2026-11-27: VM still not answering, fourth idle night
+
+TLDR: Read the night 2026-11-26 and found nothing ran, because the Docker stack again failed to start (InfluxDB not healthy) and the host is at 94 GB free (under the 100 GB bar); I did read-only checks only and queued nothing, since the VM is in incident state and every open road step needs the owner.
+**Night.** 2026-11-26: nothing ran (code c268d01), `failed: docker stack not available (InfluxDB not healthy)`, 94 GB free at 23:00. `scripts/missed_passes.py`: 1 night ran without new work (2026-11-26, idle, 0 behind main); not a finding. Inbox: no unanswered questions.
+**Disk.** 94 GB free. Influx data and VM disk not readable.
+**Incident.** `status`: `VM NOT ANSWERING` (colima process runs, `colima status` fails; influxdb and nodered unhealthy, grafana and river up). Unchanged since 2026-11-24 (four nights). VM not touched, nothing deleted.
+**Blocked.** Locked-101r (needs 100 GB free and a checked VM disk) and the Qwen3-14B download wait on the owner. Nothing buildable on the road without them.
+**Queue tonight.** Nothing new.
+**Minions.** Not needed (short logs, only a journal commit; scan_diff skipped as no code or data changed).
+
+Night 2026-11-26/27: no finding (idle, VM not answering). Incidents: docker stack failed, nothing ran.
+Open ideas: 5 (BACKLOG.md, Open).
+
+## Pass 2026-11-28: VM answering again, fifth idle night
+
+TLDR: Read the night 2026-11-27 and found the Docker stack started cleanly again but nothing ran, because the host had 93 GB free at 23:00 (under the 100 GB bar) and the default queue is used up; I queued nothing, since the only open road step (`locked-101r`) is gated on the owner's VM disk check.
+**Night.** 2026-11-27: no queued work ran (code c268d01), fallback list used up. VM cold-started, `docker ready`, `stack ready`, then stopped by design. `scripts/missed_passes.py`: 1 night ran without new work (2026-11-27, idle, 0 behind main); not a finding. Inbox: nothing left to ask; pooled 7 nights unchanged (gain +0.037 [0.025, 0.05]).
+**Disk.** Night host 116 GB free now (93 at 23:00, 92 at end; the free space moves for reasons outside this pass, cause not looked into). Influx data 66G; VM disk 23 GB free of 98 (end of night). The incident of 2026-11-24 to 2026-11-26 (VM not answering) is over: the stack came up on its own last night; cause unknown, nothing was touched by this pass.
+**Blocked.** Road step 5 (`locked-101r`: line stays commented out until the owner has done the VM disk check) and backlog 4's Qwen3-14B arm (model download) wait on the owner. Not queued: a dev replicate, because the host sat under 100 GB free at 23:00 and `nightly.sh` would refuse it anyway.
+**Queue tonight.** Nothing new.
+**Minions.** Not needed (short logs, journal-only commit; scan_diff skipped as no code or data changed).
+
+Night 2026-11-27/28: no finding (idle, disk low). Incidents: nothing ran.
+Open ideas: 5 (BACKLOG.md, Open).
+
+## 2026-11-28: nightly cold pass (automation of the existing export)
+TLDR: the cold export existed but every run was exported by hand and the nightly job was off, so I added one nightly pass that exports the next finished run and checks it, because the locked runs had no safety copy when the Docker VM disk failed; not live yet, it needs a healthy VM and the owner's sudo install.
+- Why: owner, 2026-11-28, "Yes, automate the nightly export". Cold export, verify, restore and the retention rule are unchanged.
+- What: `scripts/cold-nightly.sh` (one run per night, raw first, then forecasts; locked runs only with `COLD_ALLOW_LOCKED=1`; optional second copy `COLD_COPY2` checked by an offline verify; Sunday offline verify of everything; stop file after a failure; status in `runs/cold-nightly-status.txt`), `scripts/install-cold-nightly.sh` (system LaunchDaemon, owner runs it with sudo), tests `tests/test_cold_nightly.py` (6 pass, stubbed export).
+- Not done: never drops raw data (that stays `drop-raw.sh`, owner's call); no live run; not installed on the night host; no second-copy target chosen yet (the pass says so in its status line).
+- Open on the night host at this date: locked-101r and locked-102 have no export; dev-s2-drift, dev-s3-r, dev-s3-r2, escalation likewise.
+
+## 2026-11-28: recovered data, `locked-102` void, finish plan
+TLDR: the damaged VM disk was copied and read out, and the recovered Influx holds `locked-101r` intact but `locked-102` about 10% short, so `locked-102` is void for data loss and seed 102 runs again once as `locked-102r`, because its raw data cannot be restored and its scores were never read; the plan to finish before the 2026-12-06 hard date is in `~/Documents/Claude/skylink-finish-plan.md`.
+- Evidence: all 55 Influx files verify (`influxd inspect verify-tsm`, 0 broken blocks of 10,136,587). Counts against `summary.json`: `locked-101r` short exactly by the documented 271,150 buffered points (C8 report), `locked-102` short by 8,789,605 points, an equal share on every stream.
+- Done: amendment 6 in `docs/success-criteria.md`; `locked-101r` exported to Cold from the recovered store with an explicit recorded allowance for the documented gap (`accepted_gap` in the manifest); nothing dropped; second copy to the Air by `scripts/cold-copy-pull.sh`.
+- Not done: fresh VM, deleting the old datadisk (owner's yes), uncommenting the locked run lines (owner), the `locked-102r` run.
+
 ## Amendment 2026-11-22: finish line, plateau stop in numbers, locked-101r reinstated
 
 TLDR: Replaced the stop rule ("no findings and no idea left open", which new ideas kept resetting) with a finish line, because the experiment could never end; it now ends when the locked verdict is written and a pass shows no metric improvement by fixed numeric thresholds, with a hard date of 2026-12-06, and `locked-101r` is reinstated under the 2026-11-14 C8 wording instead of re-run. Owner: "Yes to both, merge it". No criterion threshold, verdict rule or hypothesis changed; see `docs/success-criteria.md`, Amendments.
@@ -1146,3 +1234,33 @@ TLDR: Ran the locked seed 102 for 7 simulated days on the Mini in the daytime (s
 **Run.** `config/scenario-default.toml`, seed 102, `--speed 60`, all five streams, block 10080 of 10080, stream hash `88e32d7c...b361c`. Emitted: temp 6 036 706, pressure 6 035 817, wind 12 064 415, vibration 60 258 673, solar 3 019 002. Link: 39 outages, 11 745 439 points buffered and all 11 745 439 backfilled, dropped 0, **in flight at stop 0** (the link was up at the end, so seed 102 does not repeat the seed-101 end-of-run outage). VM stopped by the run script at 17:44:29.
 **Not done.** No score, collect or C8 stored-count check yet (the `locked` collect is a later step). Raw points stay in InfluxDB until the locked verdict (retention rule).
 **Disk.** Host free 108 GB at the start, 15 GB at the end (the run's data plus Time Machine local snapshots holding rewritten blocks); no locked run fits again until space is made. Next locked runs 103-105 and the C7 replicate `locked-101b` need at least 100 GB free at 23:00.
+
+## Pass 2026-11-29: locked-102r finished clean, locked-103 cut at block 7923
+
+TLDR: Read the night 2026-11-28 and found `locked-102r` finished clean with the same stream hash as the void `locked-102`, and `locked-103` started at 03:09 and was cut by the window end at block 7923 of 10080 (it resumes tonight); I merged the night host's queue commit and added the locked runs to the verdict collect queue, because without that line the finished runs would never be collected for scoring.
+**Night.** 2026-11-28 (code 0874c73): VM cold start ok, 185 GB free at 23:00, 145 GB at 06:00. `locked-102r` (seed 102, 7 d, 60x) ran 23:00 to 03:09, finished, block 10080. Emitted: temp 6 036 706, pressure 6 035 817, wind 12 064 415, vibration 60 258 673, solar 3 019 002; link 39 outages, 11 745 439 points buffered and all backfilled, dropped 0, in flight at stop 0. Stream hash `88e32d7c...b361c`, **identical to the void `locked-102`** (same emitted counts); this is the replay property (C7) holding across a rerun on the new VM, not a score. Whether it also counts as the C7 replicate is for the owner and the amendments to say; I do not decide it. `locked-103` (seed 103) started 03:09, stopped by the window at block 7923 of 10080, emitted so far temp 4 740 067, pressure 4 747 382, wind 9 484 290, vibration 47 443 700, solar 2 374 259, 26 outages, nothing dropped, nothing in flight; the run resumes tonight, then `locked-104` should follow (about 3.8 h; 105 will be cut and resume the night after).
+**Locked runs logged.** `locked-102r` finished (seed 102), `locked-103` partial (seed 103). Neither scored or looked at; only run files and counts read.
+**Disk.** 145 GB free on the night host now; influx data 18G; VM disk 71 GB free of 97 (end of night). The fresh VM disk grows far more slowly than the old one; the 100 GB start bar is not in danger for 104 and 105 at this rate (inference from one night).
+**Inbox.** Nothing left to ask; pooled 7 nights unchanged (gain +0.037 [0.025, 0.05]). `scripts/missed_passes.py`: no missed passes.
+**Merge.** `night/main` had one commit this branch lacked (the four queue lines, approved by the owner 2026-11-28); merged, journal conflict resolved by keeping both sides, 181 tests green.
+**Built.** `config/verdict-queue.txt`: `locked` label now lists `locked-101r,locked-102r,locked-103,locked-104,locked-105`; `nightly.sh` collects only finished runs, so each is picked up after its own finish (queue change, no code change).
+**Not done / owner.** No export of `locked-102r` to Cold yet (locked rule: after the verdict, or earlier with the owner's yes as for 101r; the nightly cold pass is not installed). Nothing dropped.
+**Minions.** `scan_diff` run over this pass's commits before the push (see below).
+
+Night 2026-11-28/29: no finding (locked-run progress, nothing scored).
+Open ideas: 5 (BACKLOG.md, Open).
+**Blocked (2026-11-29 pass).** `scripts/night-sync.sh push` refused: "the night host has commits missing here". The check compares against local `main` (c268d01), but this checkout is on branch `c8-gap`, which already contains `night/main` (0874c73) plus the cold-export work; `main` is checked out in the worktree `.claude/worktrees/c8-merge`. Not worked around (merging `c8-gap` into `main` needs the owner's approval line). Result: tonight's queue (`config/verdict-queue.txt`) did **not** reach the night host; the night host still runs 0874c73 and will resume `locked-103` and run `locked-104` from its own queue lines; the collect line for the new locked runs waits for the next push. scan_diff over night/main..HEAD: only false positives (dates and counts read as phone numbers, directory names read as secrets, the attribution address); nothing real.
+
+## Pass 2026-11-30: locked-103 and locked-104 finished clean, locked-105 cut at block 9102
+
+TLDR: Read the night 2026-11-29 and found `locked-103` (resumed) and `locked-104` finished clean and `locked-105` cut by the window end at block 9102 of 10080 (it resumes tonight), because the night host ran its own queue lines; I built nothing, because the only things left on the road are gated (push refused again, collect and verdict need the owner's merge).
+**Night.** 2026-11-29 (code 0874c73): 144 GB free at 23:00, 106 GB at 06:00. `locked-103` (seed 103) finished, block 10080, emitted temp 6 027 862, pressure 6 039 466, wind 12 055 157, vibration 60 366 005, solar 3 017 621; link: 11 384 303 + 2 888 954 buffered, all backfilled, dropped 0, in flight 0. `locked-104` (seed 104) finished, emitted temp 6 033 968, pressure 6 040 266, wind 12 060 420, vibration 60 284 436, solar 3 016 701; 12 186 639 buffered, all backfilled, 31 outages, dropped 0, in flight 0. `locked-105` (seed 105) stopped at block 9102 of 10080, emitted so far temp 5 445 911, pressure 5 443 681, wind 10 882 790, vibration 54 563 471, solar 2 719 520, dropped 0, in flight 0; resumes tonight (about 40 min). Counts from the night host's run log and summary.json; nothing scored or looked at.
+**Locked runs logged.** `locked-103` finished, `locked-104` finished, `locked-105` partial.
+**Disk.** Night host 106 GB free now; influx data 36G; VM disk 52 GB free of 97 (end of night). Under 100 GB free at 23:00 would stop a run: tonight starts from about 106 GB, so it is tight (inference); `locked-105` needs only its last 40 min.
+**Inbox.** Nothing left to ask; pooled 7 nights unchanged (gain +0.037 [0.025, 0.05]). `missed_passes.py`: 2026-11-29 ran without new work (queued lines only), not a finding.
+**Blocked.** `scripts/night-sync.sh push` still refuses for the same reason as yesterday (`main` lags `c8-gap`; the check wants `main` to contain `night/main`). Not worked around: merging `c8-gap` into `main` needs the owner's approval line. Effect: the `locked` collect queue line (all five runs) is not on the night host, so nothing is collected or scored yet. Tonight's runs (finish `locked-105`, then the fallback list) go on from the night host's own queue.
+**Not built.** No queue changes (nothing useful fits beside `locked-105`; `locked-101b` replicate waits on disk and the owner).
+**Minions.** Not needed (journal-only commit; scan_diff skipped as no code or data changed).
+
+Night 2026-11-29/30: no finding (locked-run progress, nothing scored).
+Open ideas: 5 (BACKLOG.md, Open).

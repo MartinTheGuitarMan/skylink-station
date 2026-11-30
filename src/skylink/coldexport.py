@@ -174,6 +174,8 @@ def verify_dir(d: Path, summary: dict, run: str) -> dict:
             raise ExportError(f"{d}: checksum mismatch or missing file: {name}")
     # counts: re-read the data (not just the footer) and compare with the manifest and with summary.json
     expected = expected_counts(summary)
+    for st, n in (manifest.get("accepted_gap") or {}).items():   # a documented, explicit allowance (see export_run)
+        expected[st] = expected.get(st, 0) - int(n)
     seen = set()
     for stream, m in manifest["streams"].items():
         seen.add(stream)
@@ -193,7 +195,9 @@ def verify_dir(d: Path, summary: dict, run: str) -> dict:
 
 
 def export_run(src: Source, run: str, cold: str | Path = DEFAULT_COLD, runs_dir: str | Path = "runs",
-               allow_locked: bool = False, require_mount: bool = True) -> dict:
+               allow_locked: bool = False, require_mount: bool = True, accepted_gap: dict[str, int] | None = None) -> dict:
+    """accepted_gap: points per stream that are known to be absent and why (e.g. the buffered points of reports/c8-gap-locked-101r.md).
+    It is written into the manifest, so an export made with an allowance says so; without it the check is exact."""
     root = cold_root(cold, require_mount)
     summary = load_summary(Path(runs_dir), run)
     check_exportable(run, summary, allow_locked)
@@ -212,6 +216,8 @@ def export_run(src: Source, run: str, cold: str | Path = DEFAULT_COLD, runs_dir:
                     "source": "influxdb bucket raw, measurement sensor", "compression": "zstd",
                     "emitted": summary["emitted"], "overflow_dropped": summary.get("overflow_dropped", {}),
                     "summary_hash": summary.get("hash"), "streams": {}}
+        if accepted_gap:
+            manifest["accepted_gap"] = {k: int(v) for k, v in sorted(accepted_gap.items())}
         for s in streams:
             info = _write_stream(src, run, s, part / f"{s}.parquet")
             if not (part / info["file"]).exists():
@@ -314,10 +320,11 @@ def main(argv: list[str] | None = None) -> int:
         p.add_argument("--runs-dir", default="runs")
         if name == "export":
             p.add_argument("--allow-locked", action="store_true")
+            p.add_argument("--accepted-gap-json", default=None, help='JSON {"stream": points} known absent; written into the manifest')
     a = ap.parse_args(argv)
     try:
         if a.cmd == "export":
-            m = export_run(InfluxSource(), a.run, a.cold, a.runs_dir, a.allow_locked)
+            m = export_run(InfluxSource(), a.run, a.cold, a.runs_dir, a.allow_locked, accepted_gap=json.loads(a.accepted_gap_json) if a.accepted_gap_json else None)
         else:
             root = cold_root(a.cold)
             m = verify_dir(root / SUBDIR / a.run, load_summary(Path(a.runs_dir), a.run), a.run)
