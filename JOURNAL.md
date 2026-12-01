@@ -1279,3 +1279,4 @@ TLDR: Read the night 2026-11-30 and found `locked-105` finished and the collect 
 
 Night 2026-11-30/12-01: finding (locked verdict inputs scored; recipe tags moved from `dev` to `locked` for C1, C3, C4, C6).
 Open ideas: 5 (BACKLOG.md, Open).
+**Blocked (2026-12-01 pass).** `scripts/night-sync.sh push` sends `main` only; this pass's commit (8050aaa) is on `c8-gap`, and `main` (de470fa, the owner's merge) is checked out in `.claude/worktrees/c8-merge`. Merging into `main` needs the owner's approval line, so I did not. Effect: `l101-p` and the `--locked-final` flag did not reach the night host; tonight it runs its own queue (nothing left, so the fallback list of dev runs). scan_diff over de470fa..HEAD: only false positives (dates read as phone numbers, the attribution address).
