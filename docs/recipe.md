@@ -1,7 +1,7 @@
 # Recipe: where River (online ML) and language models create value at the edge
 
 A living document and one of the experiment's deliverables. Every line carries an **evidence tag**:
-`dev` = seen on development seeds only; `locked` = confirmed on locked seeds 101-105 (none yet);
+`dev` = seen on development seeds only; `locked` = confirmed on locked seeds 101-105 (C1, C3, C4, C6, C8 read 2026-12-01 on five seeds; C5 and C7 not yet);
 `untested`. Nothing here is a verdict until `locked`. Source of truth for numbers: `JOURNAL.md`, `reports/`.
 
 ## 1. Decide per stream whether forecasting is worth it
@@ -43,6 +43,9 @@ Model choice for these jobs (general comparison of fifteen local model runs on t
 
 ## 6. Guardrails that are cheap and worked in tests
 Action space fixed in advance; one change per 30 min; reject proposals worse than the incumbent by 50 %; automatic rollback when the next 10 minutes are 20 % worse; log every call with input, output, latency, verdict. Count invalid outputs as failures.
+
+## Locked reading, 2026-12-01 (five locked seeds 101-105, `locked`, `reports/verdict-locked.md`, draft until C5 and C7 are in)
+Same rules as the dev readings, nothing tuned. C1: 3 of 5 streams pass, as on dev: temp (lin_rls_slow, 1 h) +0.529 [+0.484, +0.572], vibration (lin_lag_reset, 1 s) +0.340 [+0.330, +0.349], wind (lin_rls, 30 s) +0.267 [+0.265, +0.270]; pressure +0.006 and solar +0.025 fail. C2 holds (the dev-c2-1x run, 0.024 core, 257 MB). C3 does not hold: 6 of 19 edge rows pass, recovery after drift ends and steps stays slow (pressure, solar). C4 does not hold: online learning beats the frozen model on no stream. C6 soft target met by base-sorted (outage ratio 0.923, post 1.002). C8: all five runs hold, `locked-101r` by the exact replay of its last open outage (271 150 points in flight). The dev advice on forecasting, drift and backfill carries over to locked seeds; the agent claims (C5) and reproducibility (C7) are still `dev` / open.
 
 ## 7. Footprint to budget for `dev` (day host VM and night host)
 Measured at real time (1x) on the night host, all five streams (C2, `dev`, `reports/verdict-dev-r.md`): the River service uses a mean
