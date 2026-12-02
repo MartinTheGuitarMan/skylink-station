@@ -1280,3 +1280,14 @@ TLDR: Read the night 2026-11-30 and found `locked-105` finished and the collect 
 Night 2026-11-30/12-01: finding (locked verdict inputs scored; recipe tags moved from `dev` to `locked` for C1, C3, C4, C6).
 Open ideas: 5 (BACKLOG.md, Open).
 **Blocked (2026-12-01 pass).** `scripts/night-sync.sh push` sends `main` only; this pass's commit (8050aaa) is on `c8-gap`, and `main` (de470fa, the owner's merge) is checked out in `.claude/worktrees/c8-merge`. Merging into `main` needs the owner's approval line, so I did not. Effect: `l101-p` and the `--locked-final` flag did not reach the night host; tonight it runs its own queue (nothing left, so the fallback list of dev runs). scan_diff over de470fa..HEAD: only false positives (dates read as phone numbers, the attribution address).
+
+## Pass 2026-12-02: night idle, push still blocked by the unmerged `c8-gap` commit
+
+TLDR: Read the night 2026-12-01 and found it idle (nothing queued reached the night host), because `l101-p` and the `--locked-final` flag sit in commit 8050aaa on `c8-gap`, which is not in `main`, and `night-sync.sh push` sends `main` only; I built nothing and did not work around it, since the merge needs the owner's approval line.
+**Night.** 2026-12-01 (code de470fa): 121 GB free at 23:00, 146 GB at end; VM cold start ok; escalation inbox empty, pooled 7 nights unchanged (+0.037 [0.025, 0.05]); fallback list exhausted, no run. `missed_passes.py`: 2026-12-01 idle, 0 behind main; not a finding. Night host 143 GB free, influx data 38G, VM disk 50 GB free of 97. 181 tests green.
+**Effect.** Job P on locked seed 101 (C5b) has now missed two nights; the hard date for the locked runs is 2026-12-06. Unmerged: 8050aaa (c8-refresh, `--locked-final`, draft `reports/verdict-locked.md`, queue line `l101-p`).
+**Default.** If the owner does not merge `c8-gap` into `main` within two passes, I keep waiting and the verdict is written without C5 locked, stated as a limit.
+**Minions.** Not needed (journal-only commit).
+
+Night 2026-12-01/02: no finding (idle night).
+Open ideas: 5 (BACKLOG.md, Open).
