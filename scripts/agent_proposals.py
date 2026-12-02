@@ -49,10 +49,13 @@ def main():
     ap.add_argument("--fake", action="store_true", help="scripted agent (plumbing only)")
     ap.add_argument("--speed", type=float, default=60)
     ap.add_argument("--out", default="runs/agent/proposals")
+    ap.add_argument("--locked-final", action="store_true",
+                    help="locked seeds 101-105 for the final C5b reading only (road step 5); logged in the journal, no tuning")
     ap.add_argument("--until", help="stop at this Europe/Stockholm clock time, e.g. 06:00; no result is written (exit 3)")
     a = ap.parse_args()
     deadline = window_end(a.until)
-    assert not 100 < a.seed < 106, "locked seeds are not for development"
+    assert a.locked_final or not 100 < a.seed < 106, "locked seeds are not for development (use --locked-final for the verdict)"
+    assert not a.locked_final or 100 < a.seed < 106, "--locked-final takes a locked seed"
     cfg = tomllib.load(open("config/edge.toml", "rb"))
     streams = a.streams.split(",")
     horizons = {"temp": [600], "wind": [30], "pressure": [600], "vibration": [30], "solar": [60]}

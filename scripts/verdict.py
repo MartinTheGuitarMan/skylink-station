@@ -93,6 +93,25 @@ def collect(a):
         print(f"collected resource samples of {a.c2_run}")
 
 
+def c8_refresh(a):
+    """Add the C8 in-flight fields (amended 2026-11-14) to a run collected before the amendment, offline, no InfluxDB:
+    logged counts from the run's summary.json when present, else the exact replay. Touches no score and no raw count."""
+    from skylink.accounting import replay_from_config
+    for run in a.runs.split(","):
+        f = Path(a.dir or f"runs/verdict/{a.label}") / f"{run}.json"
+        r = json.loads(f.read_text())
+        base = Path(a.runs_dir) / run
+        cfg = json.loads((base / "config.json").read_text())
+        summ = json.loads((base / "summary.json").read_text())
+        rep = replay_from_config(cfg)
+        r["overflow_dropped"] = summ.get("overflow_dropped", rep["overflow_dropped"])
+        r["in_flight"] = summ.get("in_flight", rep["in_flight"])
+        r["in_flight_source"] = "logged" if "in_flight" in summ else "replay"
+        r["replay"] = {"in_flight": rep["in_flight"], "overflow_dropped": rep["overflow_dropped"]}
+        f.write_text(json.dumps(r, default=float))
+        print(f"refreshed {run} ({r['in_flight_source']})", V.c8(r)["holds"])
+
+
 def decide(a):
     d = Path(a.dir or f"runs/verdict/{a.label}")
     runs = {p.stem: json.loads(p.read_text()) for p in sorted(d.glob("*.json")) if p.stem not in ("resource", "verdict")}
@@ -116,7 +135,9 @@ if __name__ == "__main__":
     sub = ap.add_subparsers(dest="cmd", required=True)
     c = sub.add_parser("collect"); c.add_argument("--label", required=True); c.add_argument("--runs", required=True)
     c.add_argument("--c2-run"); c.add_argument("--warmup-days", type=float, default=2.0)
+    r8 = sub.add_parser("c8-refresh"); r8.add_argument("--label", required=True); r8.add_argument("--runs", required=True)
+    r8.add_argument("--dir"); r8.add_argument("--runs-dir", default="runs/night")
     d = sub.add_parser("decide"); d.add_argument("--label", required=True); d.add_argument("--dir")
     d.add_argument("--triage"); d.add_argument("--bench"); d.add_argument("--replicate")
     args = ap.parse_args()
-    {"collect": collect, "decide": decide}[args.cmd](args)
+    {"collect": collect, "decide": decide, "c8-refresh": c8_refresh}[args.cmd](args)

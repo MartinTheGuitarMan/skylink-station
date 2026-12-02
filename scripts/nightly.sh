@@ -156,7 +156,8 @@ if [ -f config/proposal-queue.txt ] && command -v ollama >/dev/null; then
     # the bench is offline and takes hours: no reason to keep InfluxDB compacting on the VM disk beside it (a full host disk broke that disk on 2026-10-30)
     [ "$vm_touched" = 1 ] && { vm_finish; vm_touched=0; }
     echo "$(date "+%F %T") proposal bench $id (seed $seed, $days d, $streams, $models)"; ran=1; ran_main=1
-    nice uv run --extra agent python scripts/agent_proposals.py --seed "$seed" --days "$days" --streams "$streams" \
+    lockedflag=""; [ "$seed" -ge 101 ] && [ "$seed" -le 105 ] && lockedflag="--locked-final"   # final C5b reading, road step 5
+    nice uv run --extra agent python scripts/agent_proposals.py $lockedflag --seed "$seed" --days "$days" --streams "$streams" \
         --models "$models" --out "runs/agent/proposals-$id" --until "$END" > "runs/agent/proposals-$id.txt" 2>&1
     case $? in
       0) note "proposals $id: ok";;
