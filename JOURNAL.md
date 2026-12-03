@@ -1291,3 +1291,17 @@ TLDR: Read the night 2026-12-01 and found it idle (nothing queued reached the ni
 
 Night 2026-12-01/02: no finding (idle night).
 Open ideas: 5 (BACKLOG.md, Open).
+
+## Pass 2026-12-03: job P on locked seed 101 read (first locked C5b point), gemma3:4b missing on the night host
+
+TLDR: Read the night 2026-12-02 and found `l101-p` (job P on locked seed 101) finished, with the rules and qwen3:8b both failing C5b on pressure and the gemma3:4b arm void because that model is gone from the night host's Ollama, so every one of its 250 calls was refused; I built the pooling of several seeds' bench files for the verdict, because the final C5b reading comes one seed a night, and queued `l102-p` for tonight.
+**Night.** 2026-12-02 (code cf0b5d0): 130 GB free at 23:00, 134 GB at 03:50 (night host 139 GB now); VM cold start ok, stopped by the script; influx data 37G, VM disk 52 GB free of 97. Inbox: nothing left to ask, pooled 7 nights unchanged (+0.037 [0.025, 0.05]). `missed_passes.py`: none. `l101-p`: ok, 17 359 s (4.8 h), inside the window.
+**Result, seed 101 (locked, one run, from `runs/night/agent/proposals-l101-p.txt`).** C5b: rules macro 0.9601 [0.9227, 0.9943], worst pressure/600 1.0762, fail; agent:q8b macro 0.9828 [0.9418, 1.0177], worst pressure/600 1.0725, fail; agent:g4b 1.0000, fail. q8b: 250 calls, 2 invalid, 74 accepted, 15 rollbacks, 20 rejected, p50 50 s, p95 144 s, 2 timeouts at 300 s. Both rules and model win on solar (0.866 and 0.868) and lose on pressure, as on dev.
+**Incident, gemma3:4b.** All 250 `g4b` calls got HTTP 404 `model 'gemma3:4b' not found`: the night host's Ollama now lists qwen3.5:9b, qwen2.5-coder:7b and 14b, gemma4:12b-mlx, qwen3:8b and phi4-mini, no gemma3:4b (read-only list over ssh). So its 1.000 is "no proposals", the same number the model gave on dev (a no-op there as well), but this time for a different reason. I did not pull the model (downloads on the night host need the owner). Effect on the verdict: none beyond the arm being untested live on locked seeds; the C5b "any arm" rule is still decided by rules-twin-like arms and q8b.
+**Read honestly.** One locked seed, one run. Nothing here moves a dev claim: the pattern (gain on solar, loss on pressure, q8b not ahead of the rules) is the dev pattern. No threshold changed, nothing tuned.
+**Built.** `V.merge_benches` and `verdict.py decide --bench a.json,b.json`: pools bench results of several seeds from the per-hour sums (hour keys offset per seed), recomputes every row, and sums the call counters; the pooled CI uses all seeds. Checked on real data: pooling the seed-101 file with itself reproduces every row ratio. 182 tests green.
+**Queue tonight.** `l102-p` (about 5 h). Then 103, 104, 105 on the next nights, one per pass; l105-p ends on the morning of 2026-12-07, inside the moved hard date 2026-12-08 (amendment 7).
+**Locked runs logged.** Job P (C5b) on seed 101 read; no simulation run.
+
+Night 2026-12-02/03: finding (first locked C5b reading: rules and qwen3:8b both fail C5b on seed 101, as on dev; gemma3:4b arm void by a missing model).
+Open ideas: 5 (BACKLOG.md, Open).

@@ -4,3 +4,4 @@ p2-ci|2|3|temp,pressure,wind,vibration,solar|g4b=ollama:gemma3:4b,q8b=ollama:qwe
 p3-ci|3|3|temp,pressure,wind,vibration,solar|g4b=ollama:gemma3:4b,q8b=ollama:qwen3:8b
 # final C5b reading on locked seeds (road step 5, default: job P on the locked cases), one a night, about 5.6 h each, no checkpoint
 l101-p|101|3|temp,pressure,wind,vibration,solar|g4b=ollama:gemma3:4b,q8b=ollama:qwen3:8b
+l102-p|102|3|temp,pressure,wind,vibration,solar|g4b=ollama:gemma3:4b,q8b=ollama:qwen3:8b
