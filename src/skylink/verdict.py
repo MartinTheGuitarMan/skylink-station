@@ -175,6 +175,43 @@ def c4(runs: list[dict], online: str = "lin_lag", ref: str = "lin_lag_static") -
 
 # ---- C5 -----------------------------------------------------------------------------------------------------
 
+def merge_benches(benches: list[dict]) -> dict:
+    """Pool job P bench results (`result.json`, one locked seed each) into one: per-hour sums are kept side by side
+    (hour keys offset per seed so none collide) and every (stream, horizon, arm) row is recomputed from the pooled
+    sums, so the macro ratio, the worst row and the paired bootstrap CI see all seeds. Counters in `stats` add up."""
+    if len(benches) == 1:
+        return benches[0]
+    hours: dict = {}
+    for i, b in enumerate(benches):
+        for key, arms in b["hours"].items():
+            for arm, hs in arms.items():
+                dst = hours.setdefault(key, {}).setdefault(arm, {})
+                for h, v in hs.items():
+                    dst[str(int(h) + i * 1_000_000)] = list(v)
+    sw: dict = {}
+    for b in benches:
+        for r in b["rows"]:
+            k = (r["stream"], r["h"], r["arm"])
+            sw[k] = sw.get(k, 0) + r.get("switches", 0)
+    mae = {(key, arm): sum(v[1] for v in hs.values()) / max(sum(v[0] for v in hs.values()), 1)
+           for key, arms in hours.items() for arm, hs in arms.items()}
+    rows = []
+    for key, arms in sorted(hours.items()):
+        stream, h = key.split("/")
+        for arm in arms:
+            rows.append({"stream": stream, "h": int(h), "arm": arm, "mae": round(mae[(key, arm)], 4),
+                         "ratio_vs_fixed": round(mae[(key, arm)] / max(mae[(key, "fixed")], 1e-12), 4),
+                         "ci": None, "switches": sw.get((stream, int(h), arm), 0)})
+    stats: dict = {}
+    for b in benches:
+        for arm, d in (b.get("stats") or {}).items():
+            tgt = stats.setdefault(arm, {})
+            for k, v in d.items():
+                tgt[k] = tgt.get(k, 0) + v
+    return {"rows": rows, "hours": hours, "stats": stats, "wall_s": sum(b.get("wall_s", 0) for b in benches),
+            "seeds_pooled": len(benches)}
+
+
 def c5(triage: dict | None, bench: dict | None) -> dict:
     from .agent.jobs import c5b_check
     out = {"c5a": {"run": triage is not None}, "c5b": {"run": bench is not None}, "c5c": {"run": bench is not None}}

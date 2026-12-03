@@ -91,3 +91,19 @@ def test_a_void_run_is_refused_before_anything_is_read():
     r = subprocess.run([sys.executable, "scripts/verdict.py", "collect", "--label", "locked", "--runs", "locked-101"],
                        cwd=Path(__file__).resolve().parents[1], capture_output=True, text=True)
     assert r.returncode != 0 and "void runs are never scored" in r.stderr
+
+
+def test_merge_benches_pools_seeds_from_hours():
+    def bench(f, a, sw):
+        hrs = {"temp/60": {"fixed": {"0": [10, 10 * f], "1": [10, 10 * f]}, "agent:x": {"0": [10, 10 * a], "1": [10, 10 * a]}}}
+        rows = [{"stream": "temp", "h": 60, "arm": arm, "mae": m, "ratio_vs_fixed": m / f, "ci": [1, 1], "switches": s}
+                for arm, m, s in (("fixed", f, 0), ("agent:x", a, sw))]
+        return {"rows": rows, "hours": hrs, "stats": {"agent:x": {"calls": 5, "invalid": 1}}, "wall_s": 10}
+    one = bench(1.0, 0.9, 2)
+    assert V.merge_benches([one]) is one
+    m = V.merge_benches([one, bench(2.0, 1.0, 3)])
+    row = {r["arm"]: r for r in m["rows"]}
+    assert row["fixed"]["mae"] == 1.5 and row["agent:x"]["mae"] == 0.95          # pooled sums, equal hours per seed
+    assert row["agent:x"]["ratio_vs_fixed"] == round(0.95 / 1.5, 4) and row["agent:x"]["switches"] == 5
+    assert len(m["hours"]["temp/60"]["fixed"]) == 4                              # hour keys do not collide
+    assert m["stats"]["agent:x"] == {"calls": 10, "invalid": 2} and m["wall_s"] == 20

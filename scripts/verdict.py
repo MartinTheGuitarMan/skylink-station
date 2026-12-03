@@ -5,7 +5,7 @@ On the night host (InfluxDB), one JSON per run into runs/verdict/<label>/:
     uv run python scripts/verdict.py collect --label locked --runs locked-101,locked-102,... [--c2-run locked-1x]
 Anywhere (pure), after scripts/night-sync.sh pull on the day host the files are under runs/night/verdict/<label>/:
     uv run python scripts/verdict.py decide --label locked [--dir runs/night/verdict/locked] [--triage runs/agent/<id>/result.json]
-        [--bench runs/agent/proposals-<id>/result.json] [--replicate locked-101:locked-101b,...]
+        [--bench runs/agent/proposals-<id>/result.json[,more seeds]] [--replicate locked-101:locked-101b,...]
 Writes <dir>/verdict.json and reports/verdict-<label>.md. Dev labels (dry runs) may use any dev run; a label starting with
 "locked" must be given locked runs only, and every locked run it reads is logged in the journal by the pass that runs it."""
 import argparse
@@ -122,7 +122,7 @@ def decide(a):
         reps.append((runs.pop(x) if x in runs else None, runs.pop(y)))
     res = V.decide(list(runs.values()), json.loads(res_path.read_text()) if res_path.exists() else None,
                    json.loads(Path(a.triage).read_text()) if a.triage else None,
-                   json.loads(Path(a.bench).read_text()) if a.bench else None, [p for p in reps if p[0]])
+                   V.merge_benches([json.loads(Path(f).read_text()) for f in a.bench.split(",")]) if a.bench else None, [p for p in reps if p[0]])
     (d / "verdict.json").write_text(json.dumps(res, indent=1, default=str))
     md = V.report_md(res, a.label)
     Path("reports").mkdir(exist_ok=True)
