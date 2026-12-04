@@ -1319,3 +1319,4 @@ TLDR: Read the night 2026-12-03 and found `l102-p` (job P on locked seed 102) fi
 
 Night 2026-12-03/04: no finding (second locked C5b reading repeats the dev pattern; nothing new).
 Open ideas: 5 (BACKLOG.md, Open).
+**Blocked (2026-12-04 pass).** `scripts/night-sync.sh push` says "up to date" because it sends `main` (d1ef802) only; this pass's commit (43cb430, queue line `l103-p`) is on `c8-gap`. Merging into `main` needs the owner's approval line (hub rule 7), so I did not. Effect: `l103-p` does not reach the night host tonight; it runs its own queue (nothing left, so the fallback list). Default: if the owner does not merge within two passes, I keep waiting; the hard date 2026-12-08 stands, and the verdict is written on the scored seeds (101, 102) with the wider interval. scan_diff skipped: only journal, recipe and a queue line changed, no code or data.
