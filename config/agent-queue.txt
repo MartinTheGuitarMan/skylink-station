@@ -1,1 +1,1 @@
-# <id>|<per-class cases>|<name=model-spec,...>   dev cases only; see docs/agent.md
+# <id>|<per-class cases>|<name=model-spec,...>[|<flags>]   dev cases unless flag `locked`; flags (space-separated): locked, fewshot=<n>, menus; see docs/agent.md
