@@ -1334,3 +1334,19 @@ TLDR: Read the night 2026-12-04 and found it idle, because `l103-p` (job P on lo
 
 Night 2026-12-04/05: no finding (idle night).
 Open ideas: 5 (BACKLOG.md, Open).
+
+## Pass 2026-12-06: job P on locked seed 103 read (third locked C5b point); queue l104-p
+
+TLDR: Read the night 2026-12-05 and found `l103-p` (job P on locked seed 103) finished, with the rules and qwen3:8b both failing C5b again on pressure, and the gemma3:4b arm valid this time because the model is back on the night host; I built nothing, because the road waits on seeds 104 and 105, and queued `l104-p` for tonight and fast-forwarded `main` to this branch so the push reaches the night host.
+**Night.** 2026-12-05 (code bfb953c): 135 GB free at 23:00, 134 GB at 05:33; VM cold start ok, stopped by the script; influx data 37G, VM disk 52 GB free of 97. Inbox: nothing left to ask, pooled 7 nights unchanged (+0.037 [0.025, 0.05]). `missed_passes.py`: none. `l103-p`: ok, 23 586 s (6.6 h), inside the window but near its edge: l104-p and l105-p must not grow.
+**Result, seed 103 (locked, one run, from `runs/night/agent/proposals-l103-p.txt`).** C5b: rules macro 0.9724 [0.9538, 0.9943], worst pressure/600 1.0534, fail; agent:q8b macro 0.9825 [0.9506, 1.0163], worst pressure/600 1.0837, fail; agent:g4b 1.0000, fail. q8b: 250 calls, 7 invalid, 58 accepted, 23 rejected, 12 rollbacks, p50 59.6 s, p95 185.9 s. g4b: 250 calls, 0 invalid, all 250 `keep` (checked in `g4b.jsonl`), p50 9.0 s. Solar gains (rules 0.866, q8b 0.852), pressure loses, as on dev and seeds 101 and 102.
+**Incident, gemma3:4b (resolved without me).** The night host's Ollama lists gemma3:4b again (read-only check over ssh); I did not pull it. Seeds 101 and 102 stay read with the arm void, as the amendment of 2026-12-05 says; they are not re-run. Several `extract` calls in the log time out at 300 s on qwen3:8b: these are the 2 to 7 invalid calls counted above, nothing new.
+**Read honestly.** Three locked seeds, one run each. Nothing moves a dev claim, no threshold changed, nothing tuned. On seed 103 the rules arm is a bit worse on pressure than on dev; the model is not ahead of the rule on any locked seed.
+**Recipe.** Model-selection line extended with seed 103; tag `locked`, partial.
+**Queue tonight.** `l104-p` (about 5-6 h). `l105-p` the night after (ends the morning of 2026-12-08, inside the hard date 2026-12-10). Nights 12-08 and 12-09 are spare.
+**Merge.** `main` was already two commits ahead of `c8-gap` (the 2026-12-05 merge and the hard-date amendment 8); I fast-forwarded `c8-gap` to `main`, and this pass's commit goes to `main` the same way under the standing rule for road step 5 (queue line and journal only, no code, no data).
+**Locked runs logged.** Job P (C5b) on seed 103 read; no simulation run.
+**Minions.** `summarize_file` not needed (night log small; read with grep); `scan_diff` below.
+
+Night 2026-12-05/06: no finding (third locked C5b reading repeats the dev pattern; nothing new).
+Open ideas: 5 (BACKLOG.md, Open).
