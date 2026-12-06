@@ -131,16 +131,36 @@ if [ -f config/verdict-queue.txt ]; then
 fi
 
 # ---- agent evaluations (local models through mcp-minions), after the simulation queue --------------
-# config/agent-queue.txt lines: <id>|<per-class cases>|<name=model-spec,...>   (ollama:<model> for Ollama)
+# config/agent-queue.txt lines: <id>|<per-class cases>|<name=model-spec,...>[|<flags>]   (ollama:<model> for Ollama)
+# flags: space-separated, from locked | fewshot=<n> | menus. `locked` = final C5a reading on cases-locked.json (seeds 101-105),
+# few-shot examples from the dev cases only. An unknown flag skips the line.
 if [ -f config/agent-queue.txt ] && command -v ollama >/dev/null; then
   curl -s -m 2 localhost:11434/api/version >/dev/null || { (nohup nice ollama serve >> runs/ollama.log 2>&1 &); sleep 8; }
-  while IFS='|' read -r id per models; do
+  while IFS='|' read -r id per models flags; do
     case "$id" in ""|\#*) continue;; esac
     [ -f "runs/agent/$id/report.md" ] && continue
+    locked=""; fewshot=0; xargs_=""; badflag=""
+    for f in $flags; do
+      case "$f" in
+        locked) locked=1;;
+        menus) xargs_="$xargs_ --menus";;
+        fewshot=[0-9]|fewshot=[0-9][0-9]) fewshot=${f#fewshot=};;
+        *) badflag=$f;;
+      esac
+    done
+    [ -n "$badflag" ] && { note "agent eval $id: unknown flag '$badflag', skipped"; continue; }
+    [ "$fewshot" -gt 0 ] && xargs_="$xargs_ --fewshot $fewshot"
     why=$(stop_reason); [ -n "$why" ] && { echo "$why (agent)"; note "stop: $why"; break; }
     echo "$(date '+%F %T') agent eval $id ($models, $per per class)"; ran=1; ran_main=1
-    [ -f runs/agent/cases.json ] || nice uv run --extra agent python scripts/agent_eval.py build --seeds 1,2,3 --days 7
-    nice uv run --extra agent python scripts/agent_eval.py run --models "$models" --per-class "$per" --id "$id" --timeout 300 --until "$END"
+    if [ -n "$locked" ]; then
+      [ -f runs/agent/cases-locked.json ] || nice uv run --extra agent python scripts/agent_eval.py build --locked-final --seeds 101,102,103,104,105 --days 7
+      [ "$fewshot" -gt 0 ] && { [ -f runs/agent/cases.json ] || nice uv run --extra agent python scripts/agent_eval.py build --seeds 1,2,3 --days 7; }
+      xargs_="$xargs_ --locked-final"
+    else
+      [ -f runs/agent/cases.json ] || nice uv run --extra agent python scripts/agent_eval.py build --seeds 1,2,3 --days 7
+    fi
+    # shellcheck disable=SC2086
+    nice uv run --extra agent python scripts/agent_eval.py run --models "$models" --per-class "$per" --id "$id" --timeout 300 --until "$END" $xargs_
     if [ -f "runs/agent/$id/report.md" ]; then note "agent eval $id: ok"; else note "agent eval $id: stopped (resumes next night)"; fi
   done < config/agent-queue.txt
 fi
