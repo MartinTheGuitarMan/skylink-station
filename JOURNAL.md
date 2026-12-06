@@ -1350,3 +1350,11 @@ TLDR: Read the night 2026-12-05 and found `l103-p` (job P on locked seed 103) fi
 
 Night 2026-12-05/06: no finding (third locked C5b reading repeats the dev pattern; nothing new).
 Open ideas: 5 (BACKLOG.md, Open).
+
+## Decision 2026-12-06 (owner: "Run SkyLink"): C7 replicate and locked C5a before the hard date
+
+TLDR: Planned `locked-101b` (C7 replicate) for the night of 12-08 and a locked C5a reading (job T) for 12-09, and fixed the C5a settings before any locked case is read, because C7 has no replicate pair and C5a is the only route left to "justified"; the job T locked path is being built on branch `c5a-locked`, nothing run yet.
+**Why now.** The owner approved the gap analysis's two recommendations. C5b has failed on seeds 101-103; C5a has no locked reading.
+**Fixed settings (pre-registered here, before reading).** Arms rules, gemma3:4b and qwen3:8b on the night host's Ollama (the C5b arms; two sizes as C5 requires). 30 cases per class from locked seeds 101-105, 7 days, five streams. Three worked examples per class from the dev pool only, so no locked case leaks into the prompt. Per-stream menus (O1) on. Timeout 300 s. The bar is unchanged: macro-F1 >= 0.80 and >= +0.15 over rules.
+**Order.** 12-07 `l105-p`; 12-08 `locked-101b` added by that day's pass only after `l105-p` finished; 12-09 the `t-locked` line in `config/agent-queue.txt` once the code is merged (road step 5 has both).
+**Locked runs logged.** None run in this entry.
