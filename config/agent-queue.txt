@@ -1,1 +1,2 @@
 # <id>|<per-class cases>|<name=model-spec,...>[|<flags>]   dev cases unless flag `locked`; flags (space-separated): locked, fewshot=<n>, menus; see docs/agent.md
+t-locked|30|g4b=ollama:gemma3:4b,q8b=ollama:qwen3:8b|locked fewshot=3 menus

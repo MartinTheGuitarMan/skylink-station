@@ -6,5 +6,5 @@ p3-ci|3|3|temp,pressure,wind,vibration,solar|g4b=ollama:gemma3:4b,q8b=ollama:qwe
 l101-p|101|3|temp,pressure,wind,vibration,solar|g4b=ollama:gemma3:4b,q8b=ollama:qwen3:8b
 l102-p|102|3|temp,pressure,wind,vibration,solar|g4b=ollama:gemma3:4b,q8b=ollama:qwen3:8b
 l103-p|103|3|temp,pressure,wind,vibration,solar|g4b=ollama:gemma3:4b,q8b=ollama:qwen3:8b
-l104-p|104|3|temp,pressure,wind,vibration,solar|g4b=ollama:gemma3:4b,q8b=ollama:qwen3:8b
-l105-p|105|3|temp,pressure,wind,vibration,solar|g4b=ollama:gemma3:4b,q8b=ollama:qwen3:8b
+# held 2026-12-07 (minions 0080036 breaks the proposal schema, journal): l104-p|104|3|temp,pressure,wind,vibration,solar|g4b=ollama:gemma3:4b,q8b=ollama:qwen3:8b
+# held 2026-12-07 (minions 0080036 breaks the proposal schema, journal): l105-p|105|3|temp,pressure,wind,vibration,solar|g4b=ollama:gemma3:4b,q8b=ollama:qwen3:8b
