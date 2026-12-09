@@ -1372,3 +1372,22 @@ TLDR: Read the night 2026-12-06 and found `l104-p` (job P on locked seed 104) cu
 
 Night 2026-12-06/07: no finding (incident: cut run, broken arm, disk under the simulation bar).
 Open ideas: 5 (BACKLOG.md, Open).
+
+## Pass 2026-12-09: locked C5a read (fails), verdict written, experiment stops
+
+TLDR: Read the locked triage run (`t-locked`) and wrote the final verdict in `reports/verdict.md`, because it was the last run that could land before the 2026-12-10 hard date; none of the three claims holds, and under the finish line of 2026-11-22 the experiment stops.
+**Nights.** 2026-12-07 (code 907a76f): `t-locked` ran 23:00 to 02:04, ok. 2026-12-08: idle, nothing queued was left; 55 GB free at 23:00 (60 GB now), influx data 37G, VM disk 52 GB free of 97. No pass ran on 2026-12-08. Missed passes: 1 night(s) ran without new work: 2026-12-08 (idle, code 907a76f, 0 behind main). Inbox: no unanswered questions, pooled 7 nights unchanged (+0.037 [0.025, 0.05]).
+**Result, C5a (locked, one run, 90 cases from seeds 101-105, `runs/night/agent/t-locked/report.md`).** rules 0.586, gemma3:4b 0.658 (+0.072), qwen3:8b 0.751 (+0.165), no invalid answers; p50 1.4 s and 103 s. Fails: qwen3:8b clears the +0.15 margin, not the 0.80 bar. Settings as fixed on 2026-12-06, not re-run.
+**Result, C5b pooled (seeds 101-103).** rules 0.973 [0.953, 0.992], qwen3:8b 0.990 [0.968, 1.012], gemma3:4b 1.000; pressure worse than 1 % for the rules and qwen3:8b. Fails.
+**Read honestly.** C5a's bootstrap interval for qwen3:8b, [0.65, 0.84], straddles the bar; it was computed for the report and decides nothing. C5b has three seeds, C7 none. All limits are listed in the verdict.
+**Verdict.** Edge forecasting valuable: no (C3). Online learning justified: no (C4). Agent layer justified: no (C5a, C5b).
+**C8 again.** The pull had replaced the day host's refreshed `locked-101r` file with the night host's older one, so `decide` first showed it void; `verdict.py c8-refresh` (as on 2026-12-01, exact replay) restored it. C1, C3, C4, C6 then match the 2026-12-01 draft.
+**Not run.** `locked-101b` (needs 100 GB free). `l104-p` and `l105-p` stay held. Nothing queued for tonight. Nothing deleted.
+**Finish line.** C1 unchanged, C3 unchanged, C4 unchanged, C6 unchanged, C5a first reading 0.751, C5b first pooled reading -1.0 %: **no improvement**. Stop. The owner turns off the daily pass and the night host's nightly daemon.
+**Locked runs logged.** `t-locked` (job T, seeds 101-105): ran 2026-12-07 23:00 to 02:04, read this pass. Job P benches of seeds 101-103 pooled.
+**Minions.** `summarize_file` not needed (night logs short); `scan_diff` over this pass's commit before the push.
+
+Night 2026-12-07/08: finding (first locked C5a reading: fails; recipe tag moves to `locked`).
+Night 2026-12-08/09: no finding (idle).
+Open ideas: 4 (BACKLOG.md, Open).
+**Not merged (2026-12-09 pass).** This pass's commit stays on `c8-gap`. The standing rule used earlier covers queue lines for locked runs; I did not stretch it to putting the final verdict into `main`, and nothing waits on the night host tonight. The owner decides the merge.
