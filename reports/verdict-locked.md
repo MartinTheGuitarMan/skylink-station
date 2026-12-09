@@ -50,9 +50,9 @@ Edge control at the same link-ups: 6 of 19 (stream, horizon) rows pass.
 C4 does not hold: lin_lag passes on no stream.
 
 ## C5 agent lift
-- C5A: not run
-- C5B: not run
-- C5C: not run
+- C5A: does not hold
+- C5B: does not hold
+- C5C: holds
 
 ## C6 outage degradation (median MAE ratio base / edge)
 
